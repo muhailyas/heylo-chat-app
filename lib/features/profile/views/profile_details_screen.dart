@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,18 +16,19 @@ import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 
 import '../../../../core/providers/contact_provider.dart';
 import '../../../../core/session/session_store.dart';
+import '../../../../core/widgets/avatar_image.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/router/route_generator.dart';
 import '../../chat/view_models/notifiers/chat_notifier.dart';
-import '../../home/views/tabs/chats_tab.dart';
 import 'media_links_docs_screen.dart';
 
-class ProfileDetailsScreen extends StatefulWidget {
+class ProfileDetailsScreen extends ConsumerStatefulWidget {
   final String name;
   final String peerId;
   final String phone;
   final String avatarUrl;
   final bool isGroup;
+  final bool isCommunity;
 
   const ProfileDetailsScreen({
     super.key,
@@ -35,10 +37,12 @@ class ProfileDetailsScreen extends StatefulWidget {
     required this.phone,
     required this.avatarUrl,
     this.isGroup = false,
+    this.isCommunity = false,
   });
 
   @override
-  State<ProfileDetailsScreen> createState() => _ProfileDetailsScreenState();
+  ConsumerState<ProfileDetailsScreen> createState() =>
+      _ProfileDetailsScreenState();
 
   static Future<dynamic> open(
     BuildContext context, {
@@ -47,6 +51,7 @@ class ProfileDetailsScreen extends StatefulWidget {
     required String phone,
     required String avatarUrl,
     bool isGroup = false,
+    bool isCommunity = false,
   }) {
     return Navigator.pushNamed(
       context,
@@ -57,12 +62,13 @@ class ProfileDetailsScreen extends StatefulWidget {
         phone: phone,
         avatarUrl: avatarUrl,
         isGroup: isGroup,
+        isCommunity: isCommunity,
       ),
     );
   }
 }
 
-class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
+class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
   final ScrollController _scroll = ScrollController();
   double collapseProgress = 0.0;
   String _groupName = '';
@@ -172,15 +178,12 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                                 color: Theme.of(context).primaryColor,
                                 width: 28,
                                 height: 28,
-                                child: _groupAvatar.isNotEmpty
-                                    ? Image.network(
-                                        _groupAvatar,
-                                        fit: BoxFit.cover,
-                                      )
-                                    : _initialsWidget(
-                                        _groupName,
-                                        isLeading: true,
-                                      ),
+                                child: AvatarImage(
+                                  url: _groupAvatar,
+                                  radius: 28,
+                                  fallbackName: _groupName,
+                                  fontSize: 16,
+                                ),
                               ),
                             ),
                           ),
@@ -207,7 +210,17 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                   children: [
                     // Full background image or gradient
                     if (_groupAvatar.isNotEmpty)
-                      Image.network(_groupAvatar, fit: BoxFit.cover)
+                      CachedNetworkImage(
+                        imageUrl: _groupAvatar,
+                        fit: BoxFit.cover,
+                        errorWidget: (context, url, error) => Container(
+                          color: Theme.of(context).primaryColor,
+                          child: const Icon(
+                            Icons.broken_image,
+                            color: Colors.white,
+                          ),
+                        ),
+                      )
                     else
                       Container(
                         decoration: BoxDecoration(
@@ -271,7 +284,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                                if (widget.isGroup)
+                                if (widget.isGroup && !widget.isCommunity)
                                   IconButton(
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
@@ -285,21 +298,57 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                               ],
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              widget.isGroup ? "GROUP CHAT" : widget.phone,
-                              style: TextStyle(
-                                color: Theme.of(context).primaryColor,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.5,
+                            // Member Count Logic
+                            if (widget.isGroup)
+                              Consumer(
+                                builder: (context, ref, child) {
+                                  final chatState = ref.watch(
+                                    chatProvider('group:${widget.peerId}'),
+                                  );
+                                  return FutureBuilder<int>(
+                                    // If member count is not in state, we might need to fetch or use list length
+                                    // Assuming groupMembers is populated
+                                    future: Future.value(
+                                      chatState.groupMembers.length,
+                                    ),
+                                    builder: (context, snapshot) {
+                                      final count = snapshot.data ?? 0;
+                                      final memberText = count > 0
+                                          ? '$count MEMBERS'
+                                          : 'GROUP CHAT';
+                                      final subText = widget.isCommunity
+                                          ? 'COMMUNITY • $memberText'
+                                          : memberText;
+
+                                      return Text(
+                                        subText,
+                                        style: TextStyle(
+                                          color: Theme.of(context).primaryColor,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 1.5,
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                              )
+                            else
+                              Text(
+                                widget.phone,
+                                style: TextStyle(
+                                  color: Theme.of(context).primaryColor,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.5,
+                                ),
                               ),
-                            ),
                           ],
                         ),
                       ),
                     ),
                     // Photo action button
-                    if (widget.isGroup)
+                    if (widget.isGroup && !widget.isCommunity)
                       Positioned(
                         top: 10,
                         right: 10,
@@ -324,24 +373,6 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
             ),
           ],
           body: _ProfileBody(widget: widget, parent: this),
-        ),
-      ),
-    );
-  }
-
-  Widget _initialsWidget(String name, {bool isLeading = false}) {
-    final initials = name.isEmpty
-        ? '?'
-        : name.trim().split(' ').map((e) => e[0]).take(2).join();
-    return Container(
-      color: Theme.of(context).primaryColor.withOpacity(.15),
-      alignment: Alignment.center,
-      child: Text(
-        initials.toUpperCase(),
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w700,
-          fontSize: isLeading ? 16 : 48,
         ),
       ),
     );
@@ -443,7 +474,7 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
           ),
         ],
         const SizedBox(height: 18),
-        if (widget.widget.isGroup) ...[
+        if (widget.widget.isGroup && !widget.widget.isCommunity) ...[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
@@ -558,68 +589,90 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
           onTap: _pickWallpaper,
         ),
         const _SectionDivider(label: 'Dangerous Zone'),
-        _ActionTile(
-          icon: Icons.delete_outline,
-          leadingColor: AppColors.error,
-          title: 'Clear Chat',
-          subtitle: 'Wipe all history from this device',
-          titleColor: AppColors.error,
-          onTap: () async {
-            final confirm = await showDialog<bool>(
-              context: context,
-              builder: (ctx) => AlertDialog(
-                backgroundColor: AppColors.darkCard,
-                title: const Text(
-                  'Clear Chat',
-                  style: TextStyle(color: Colors.white),
-                ),
-                content: const Text(
-                  'Are you sure you want to delete all messages in this chat?',
-                  style: TextStyle(color: Colors.white70),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('CANCEL'),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx, true),
-                    child: const Text(
-                      'CLEAR',
-                      style: TextStyle(color: AppColors.error),
-                    ),
-                  ),
-                ],
-              ),
-            );
-            if (confirm == true) {
-              await ref
-                  .read(
-                    chatProvider(
-                      widget.widget.isGroup
-                          ? 'group:${widget.widget.peerId}'
-                          : widget.widget.peerId,
-                    ).notifier,
-                  )
-                  .clearChat();
-              if (mounted) {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(const SnackBar(content: Text('Chat cleared')));
-              }
-            }
-          },
-        ),
-        if (widget.widget.isGroup)
+        if (!widget.widget.isCommunity)
           _ActionTile(
-            icon: Icons.logout_rounded,
+            icon: Icons.delete_outline,
             leadingColor: AppColors.error,
-            title: 'Leave Group',
-            subtitle: 'You will no longer receive messages',
+            title: 'Clear Chat',
+            subtitle: 'Wipe all history from this device',
             titleColor: AppColors.error,
-            onTap: () => _leaveGroup(context),
-          )
+            onTap: () async {
+              final confirm = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  backgroundColor: AppColors.darkCard,
+                  title: const Text(
+                    'Clear Chat',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  content: const Text(
+                    'Are you sure you want to delete all messages in this chat?',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('CANCEL'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: const Text(
+                        'CLEAR',
+                        style: TextStyle(color: AppColors.error),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+              if (confirm == true) {
+                await ref
+                    .read(
+                      chatProvider(
+                        widget.widget.isGroup
+                            ? 'group:${widget.widget.peerId}'
+                            : widget.widget.peerId,
+                      ).notifier,
+                    )
+                    .clearChat();
+                if (mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(const SnackBar(content: Text('Chat cleared')));
+                }
+              }
+            },
+          ),
+        if (widget.widget.isGroup)
+          if (!widget.widget.isCommunity) ...[
+            _ActionTile(
+              icon: Icons.logout_rounded,
+              leadingColor: AppColors.error,
+              title: 'Leave Group',
+              subtitle: 'You will no longer receive messages',
+              titleColor: AppColors.error,
+              onTap: () => _leaveGroup(context),
+            ),
+          ] else ...[
+            // Community Leave Logic (same as group for now, or distinct?)
+            // User asked "manage it properly", often users leave communities.
+            if (chatState.isLeftGroup)
+              _ActionTile(
+                icon: Icons.group_add_rounded,
+                title: 'Join Community',
+                subtitle: 'Join to participate',
+                onTap: () => _joinGroup(context),
+              )
+            else
+              _ActionTile(
+                icon: Icons.logout_rounded,
+                leadingColor: AppColors.error,
+                title: 'Leave Community',
+                subtitle: 'You will no longer receive updates',
+                titleColor: AppColors.error,
+                onTap: () => _leaveGroup(context),
+              ),
+          ]
         else
           _ActionTile(
             icon: chatState.isBlocked
@@ -829,8 +882,34 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
       if (myId == null) return;
       final repo = GroupRepo(Supabase.instance.client);
       await repo.leaveGroup(widget.widget.peerId, myId);
+      ref.invalidate(chatProvider('group:${widget.widget.peerId}'));
+    }
+  }
+
+  Future<void> _joinGroup(BuildContext context) async {
+    try {
+      final myId = Supabase.instance.client.auth.currentUser?.id;
+      if (myId == null) return;
+
+      await Supabase.instance.client.from('group_members').insert({
+        'group_id': widget.widget.peerId,
+        'user_id': myId,
+        'role': 'member',
+      });
+
+      ref.invalidate(chatProvider('group:${widget.widget.peerId}'));
+
       if (mounted) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Joined successfully')));
+      }
+    } catch (e) {
+      debugPrint('Error joining: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to join: $e')));
       }
     }
   }
@@ -895,16 +974,18 @@ class _GroupActionsCard extends ConsumerWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            _ActionItem(
-                              icon: Icons.call_rounded,
-                              label: 'Audio',
-                              onTap: () {},
-                            ),
-                            _ActionItem(
-                              icon: Icons.videocam_rounded,
-                              label: 'Video',
-                              onTap: () {},
-                            ),
+                            if (!widget.isCommunity) ...[
+                              _ActionItem(
+                                icon: Icons.call_rounded,
+                                label: 'Audio',
+                                onTap: () {},
+                              ),
+                              _ActionItem(
+                                icon: Icons.videocam_rounded,
+                                label: 'Video',
+                                onTap: () {},
+                              ),
+                            ],
                             _ActionItem(
                               icon: Icons.search_rounded,
                               label: 'Search',

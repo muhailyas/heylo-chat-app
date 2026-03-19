@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:heylo/core/router/route_generator.dart';
-import 'package:heylo/features/home/views/tabs/chats_tab.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -14,7 +13,12 @@ import '../repositories/group_repo.dart';
 
 class GroupDetailsScreen extends ConsumerStatefulWidget {
   final List<ContactItem> members;
-  const GroupDetailsScreen({super.key, required this.members});
+  final bool isCommunity;
+  const GroupDetailsScreen({
+    super.key,
+    required this.members,
+    this.isCommunity = false,
+  });
 
   @override
   ConsumerState<GroupDetailsScreen> createState() => _GroupDetailsScreenState();
@@ -62,6 +66,7 @@ class _GroupDetailsScreenState extends ConsumerState<GroupDetailsScreen> {
         createdBy: myId,
         avatarUrl: avatarUrl,
         memberUserIds: widget.members.map((c) => c.uid!).toList(),
+        isCommunity: widget.isCommunity,
       );
 
       if (mounted) {
@@ -77,6 +82,7 @@ class _GroupDetailsScreenState extends ConsumerState<GroupDetailsScreen> {
             phone: '',
             isGroup: true,
             groupId: groupId,
+            isCommunity: widget.isCommunity,
           ),
         );
         ScaffoldMessenger.of(context).showSnackBar(

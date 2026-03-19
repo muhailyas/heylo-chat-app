@@ -37,7 +37,7 @@ class AppThemeConfig {
       themeMode: ThemeMode.dark,
       primaryColor: AppColors.primary,
       borderRadius: 16.0,
-      primaryOpacity: 1.0,
+      primaryOpacity: 0.6,
       darkBackground: AppColors.darkBackground,
       darkSurface: AppColors.darkSurface,
       darkCard: AppColors.darkCard,

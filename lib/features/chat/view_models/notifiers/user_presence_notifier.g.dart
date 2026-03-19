@@ -41,7 +41,7 @@ final class UserPresenceProvider
   }
 }
 
-String _$userPresenceHash() => r'bcf599f4f7e594ea397b76f561b982a992474bc1';
+String _$userPresenceHash() => r'2c2a1bfb826271650dc24127f0be6b15e5bf92f3';
 
 abstract class _$UserPresence extends $Notifier<Map<String, bool>> {
   Map<String, bool> build();

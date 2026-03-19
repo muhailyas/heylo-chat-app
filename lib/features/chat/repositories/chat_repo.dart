@@ -42,6 +42,7 @@ class ChatRepo {
     String? groupId,
     required String text,
     ChatMessage? replyTo,
+    bool isViewOnce = false,
   }) async {
     await _client.from('messages').insert({
       'sender_id': senderId,
@@ -50,6 +51,7 @@ class ChatRepo {
       'content': text,
       'type': 'text',
       'reply_to_id': replyTo?.id,
+      'is_view_once': isViewOnce,
     });
   }
 
@@ -60,16 +62,19 @@ class ChatRepo {
     required String chatId,
     required File file,
     ChatMessage? replyTo,
+    bool isViewOnce = false,
   }) async {
     final url = await _upload(senderId: senderId, file: file, chatId: chatId);
     await _client.from('messages').insert({
       'sender_id': senderId,
       if (peerId != null) 'receiver_id': peerId,
       if (groupId != null) 'group_id': groupId,
-      'content': 'Image',
+      'content': url, // Store URL in content
       'media_url': url,
       'type': 'image',
       'reply_to_id': replyTo?.id,
+      'is_view_once': isViewOnce,
+      'is_opened': false,
     });
   }
 
@@ -87,7 +92,7 @@ class ChatRepo {
       'sender_id': senderId,
       if (peerId != null) 'receiver_id': peerId,
       if (groupId != null) 'group_id': groupId,
-      'content': 'Voice Message',
+      'content': url, // Store URL in content
       'media_url': url,
       'duration_ms': duration.inMilliseconds,
       'type': 'voice',
@@ -103,17 +108,34 @@ class ChatRepo {
     required File file,
     ChatMessage? replyTo,
   }) async {
+    // For file, we might want to keep the name in content or specialized, but url is safer for logic.
+    // However, existing UI for FILE expects "Name|Url" or just "Name" and uses media_url?
+    // Looking at _map, it uses media_url.
+    // Looking at UI (ChatRoomScreen.dart, case ChatMessageType.file):
+    // final parts = message.content.split('|'); ... final url = parts.last;
+    // So for FILE, content SHOULD be "Name|Url".
+
     final name = file.path.split('/').last;
     final url = await _upload(senderId: senderId, file: file, chatId: chatId);
     await _client.from('messages').insert({
       'sender_id': senderId,
       if (peerId != null) 'receiver_id': peerId,
       if (groupId != null) 'group_id': groupId,
-      'content': name,
+      'content': '$name|$url', // Keep Name|URL format for files
       'media_url': url,
       'type': 'file',
       'reply_to_id': replyTo?.id,
     });
+  }
+
+  Future<void> markViewOnceOpened(String messageId) async {
+    await _client
+        .from('messages')
+        .update({
+          'is_opened': true,
+          'opened_at': DateTime.now().toUtc().toIso8601String(),
+        })
+        .eq('id', messageId);
   }
 
   Future<void> sendContact({
@@ -155,6 +177,21 @@ class ChatRepo {
     });
   }
 
+  Future<void> sendVanishToggle({
+    required String senderId,
+    String? peerId,
+    String? groupId,
+    required String mode, // 'off', 'on', '24h', '7d'
+  }) async {
+    await _client.from('messages').insert({
+      'sender_id': senderId,
+      if (peerId != null) 'receiver_id': peerId,
+      if (groupId != null) 'group_id': groupId,
+      'content': mode,
+      'type': 'vanish_toggle',
+    });
+  }
+
   // ───────────────── History / Realtime ─────────────────
 
   Stream<List<Map<String, dynamic>>> getMessagesStream(
@@ -184,13 +221,23 @@ class ChatRepo {
 
   Future<List<Map<String, dynamic>>> getConversations(String myId) async {
     // 1. Get groups user is in
-    final groupRes = await _client
-        .from('group_members')
-        .select('group_id, groups(*)')
-        .eq('user_id', myId);
+    List<Map<String, dynamic>> userGroups = [];
+    try {
+      final groupRes = await _client
+          .from('group_members')
+          .select('group_id, groups(*)')
+          .eq('user_id', myId);
+      userGroups = List<Map<String, dynamic>>.from(groupRes as List);
+    } catch (e) {
+      debugPrint('[ChatRepo] Failed to fetch user groups: $e');
+      // Proceed with DMs only
+    }
 
-    final userGroups = List<Map<String, dynamic>>.from(groupRes as List);
     final groupIds = userGroups.map((e) => e['group_id'] as String).toList();
+    final groupsInfoMap = {
+      for (var item in userGroups)
+        item['group_id'] as String: item['groups'] as Map<String, dynamic>?,
+    };
 
     final groupFilter = groupIds.isNotEmpty
         ? ',group_id.in.(${groupIds.join(',')})'
@@ -211,6 +258,10 @@ class ChatRepo {
       final gid = msg['group_id'] as String?;
       if (gid != null) {
         if (!latestMessages.containsKey(gid)) {
+          // Attach cached group info
+          if (groupsInfoMap.containsKey(gid)) {
+            msg['group_info'] = groupsInfoMap[gid];
+          }
           latestMessages[gid] = msg;
         }
       } else {
@@ -237,6 +288,7 @@ class ChatRepo {
             'content': 'Group created',
             'type': 'text',
             'created_at': groupData['created_at'],
+            'group_info': groupData,
           };
         }
       }
@@ -366,7 +418,10 @@ class ChatRepo {
   Future<void> revokeMessage(String messageId) async {
     await _client
         .from('messages')
-        .update({'type': 'revoked'})
+        .update({
+          'is_revoked': true,
+          'type': 'revoked', // Optional: preserve for legacy or clear
+        })
         .eq('id', messageId);
   }
 
@@ -571,9 +626,7 @@ class ChatRepo {
             value: myId,
           ),
           callback: (payload) {
-            if (payload.newRecord['sender_id'] == peerId) {
-              onChange(payload.newRecord, payload.eventType);
-            }
+            onChange(payload.newRecord, payload.eventType);
           },
         )
         .onPostgresChanges(
@@ -586,9 +639,7 @@ class ChatRepo {
             value: myId,
           ),
           callback: (payload) {
-            if (payload.newRecord['receiver_id'] == peerId) {
-              onChange(payload.newRecord, payload.eventType);
-            }
+            onChange(payload.newRecord, payload.eventType);
           },
         )
         .onPostgresChanges(
@@ -601,9 +652,7 @@ class ChatRepo {
             value: myId,
           ),
           callback: (payload) {
-            if (payload.oldRecord['receiver_id'] == peerId) {
-              onChange(payload.oldRecord, payload.eventType);
-            }
+            onChange(payload.oldRecord, payload.eventType);
           },
         )
         .onPostgresChanges(
@@ -683,6 +732,11 @@ class ChatRepo {
         .eq('blocker_id', myId);
 
     return List<String>.from(res.map((e) => e['blocked_id'] as String));
+  }
+
+  Future<void> deleteMessages(List<String> ids) async {
+    if (ids.isEmpty) return;
+    await _client.from('messages').delete().filter('id', 'in', ids);
   }
 
   Future<Map<String, dynamic>?> getUserProfile(String userId) async {

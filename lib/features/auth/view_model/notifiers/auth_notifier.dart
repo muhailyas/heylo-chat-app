@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
     as supabase
     hide AuthState;
 
+import '../../../../core/services/notification_service.dart';
 import '../../../../core/session/session_store.dart';
 import '../../../../features/chat/repositories/chat_repo.dart';
 import '../../../../main.dart';
@@ -136,13 +137,7 @@ class AuthNotifier extends _$AuthNotifier {
 
     state = state.copyWith(isLoading: true, otpError: null);
     try {
-      final ok = await _authRepo.verifyOtp(phone: phone, otp: otp);
-
-      if (!ok) {
-        state = state.copyWith(isLoading: false);
-        onFailure?.call('Invalid or expired code');
-        return false;
-      }
+      await _authRepo.verifyOtp(phone: phone, otp: otp);
 
       final uid = await _authRepo.createOrGetUser(phone: phone);
       final profile = await _profileRepo.fetchUser(uid);
@@ -163,6 +158,9 @@ class AuthNotifier extends _$AuthNotifier {
       );
       await SessionStore.saveUid(uid);
       await _registerCurrentDevice(uid);
+
+      // Init Notification Service (FCM)
+      NotificationService().init(ref, myId: uid);
 
       // Zego Login with call history tracking
       try {
@@ -316,6 +314,9 @@ class AuthNotifier extends _$AuthNotifier {
 
     await _registerCurrentDevice(uid);
 
+    // Init Notification Service (FCM)
+    NotificationService().init(ref, myId: uid);
+
     // Zego Login (Restore) with call history tracking
     try {
       print('[AuthNotifier] Attempting Zego login...');
@@ -440,6 +441,24 @@ class AuthNotifier extends _$AuthNotifier {
     } catch (e) {
       print('[AuthNotifier] Failed to update privacy: $e');
       rethrow;
+    }
+  }
+
+  Future<void> updateFcmToken(String token) async {
+    final uid = state.userId;
+    if (uid == null) return;
+
+    try {
+      final deviceId = await SessionStore.getDeviceId();
+      await _authRepo.updateFcmToken(
+        userId: uid,
+        deviceId: deviceId,
+        token: token,
+      );
+      print('[AuthNotifier] FCM Token updated.');
+    } catch (e) {
+      // If table/column missing, this might fail. We just log it.
+      print('[AuthNotifier] Failed to update FCM token: $e');
     }
   }
 }

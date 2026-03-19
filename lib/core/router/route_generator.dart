@@ -3,10 +3,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:heylo/features/home/views/new_chat_screen.dart';
-import 'package:heylo/features/home/views/tabs/chats_tab.dart';
 import 'package:heylo/features/onboarding/views/onboarding_screen.dart';
 import 'package:heylo/features/splash/views/splash_screen.dart';
 
+import '../../features/ai_chat/views/ai_chat_screen.dart';
 import '../../features/auth/views/mobile_auth_screen.dart';
 import '../../features/auth/views/otp_screen.dart';
 import '../../features/auth/views/profile_setup_screen.dart';
@@ -15,6 +15,7 @@ import '../../features/chat/views/create_group_members_screen.dart';
 import '../../features/chat/views/group_details_screen.dart';
 import '../../features/home/models/contact_presence.dart';
 import '../../features/home/views/home_screen.dart';
+import '../../features/home/views/screens/archived_chats_screen.dart'; // Added import
 import '../../features/profile/views/edit_group_screen.dart';
 import '../../features/profile/views/profile_details_screen.dart';
 
@@ -51,14 +52,49 @@ class RouteGenerator {
             heroTag: args?.heroTag,
           ),
         );
+      case aiChatRoom:
+        final args = settings.arguments as ChatRoomArgs?;
+        return _page(
+          AiChatScreen(
+            name: args?.name ?? '',
+            peerId: args?.peerId ?? '',
+            avatarUrl: args?.avatarUrl ?? '',
+            phone: args?.phone ?? '',
+            isGroup: args?.isGroup ?? false,
+            groupId: args?.groupId,
+            highlightMessageId: args?.highlightMessageId,
+            heroTag: args?.heroTag,
+          ),
+        );
+      case archivedChats: // Added new route case
+        return _page(const ArchivedChatsScreen());
       case newChatContact:
         return _page(const NewChatScreen());
       case createGroupMembers:
-        final groupId = settings.arguments as String?;
-        return _page(CreateGroupMembersScreen(existingGroupId: groupId));
+        final args = settings.arguments;
+        String? exGroupId;
+        bool isComm = false;
+        if (args is String) exGroupId = args;
+        if (args is Map) {
+          exGroupId = args['groupId'];
+          isComm = args['isCommunity'] ?? false;
+        }
+        return _page(
+          CreateGroupMembersScreen(
+            existingGroupId: exGroupId,
+            isCommunity: isComm,
+          ),
+        );
       case groupDetails:
-        final members = settings.arguments as List<ContactItem>?;
-        return _page(GroupDetailsScreen(members: members ?? []));
+        final args = settings.arguments;
+        List<ContactItem> members = [];
+        bool isComm = false;
+        if (args is List<ContactItem>) members = args;
+        if (args is GroupDetailsArgs) {
+          members = args.members;
+          isComm = args.isCommunity;
+        }
+        return _page(GroupDetailsScreen(members: members, isCommunity: isComm));
       case editGroup:
         final args = settings.arguments as EditGroupArgs?;
         if (args == null) throw ArgumentError('EditGroup requires args');
@@ -73,6 +109,7 @@ class RouteGenerator {
             phone: args.phone,
             avatarUrl: args.avatarUrl,
             isGroup: args.isGroup,
+            isCommunity: args.isCommunity,
           ),
         );
       default:
@@ -111,6 +148,9 @@ class RouteGenerator {
   static const onboarding = "/onboarding";
   static const profileSetup = "/profileSetup";
   static const chatRoom = "/chatRoom";
+  static const aiChatRoom = "/aiChatRoom";
+  static const String archivedChats =
+      '/archived_chats'; // Added new route constant
   static const newChatContact = "/newChatContact";
   static const createGroupMembers = "/createGroupMembers";
   static const groupDetails = "/groupDetails";
@@ -124,12 +164,44 @@ class ProfileDetailsArgs {
   final String phone;
   final String avatarUrl;
   final bool isGroup;
+  final bool isCommunity;
 
   ProfileDetailsArgs({
     required this.name,
     required this.peerId,
     required this.phone,
     required this.avatarUrl,
+    required this.isGroup,
+    this.isCommunity = false,
+  });
+}
+
+class GroupDetailsArgs {
+  final List<ContactItem> members;
+  final bool isCommunity;
+  GroupDetailsArgs({required this.members, this.isCommunity = false});
+}
+
+class ChatRoomArgs {
+  final String name;
+  final String peerId;
+  final String avatarUrl;
+  final String phone;
+  final bool isGroup;
+  final String? groupId;
+  final String? highlightMessageId;
+  final String? heroTag;
+  final bool isCommunity;
+
+  ChatRoomArgs({
+    required this.name,
+    required this.peerId,
+    required this.avatarUrl,
+    required this.phone,
     this.isGroup = false,
+    this.groupId,
+    this.highlightMessageId,
+    this.heroTag,
+    this.isCommunity = false,
   });
 }

@@ -143,15 +143,15 @@ class SupabaseDbAuthRepo {
 
     final otp = _generateOtp();
     final hashed = _hash(otp);
-    final expiresAt = DateTime.now().add(ttl);
+    final expiresAt = DateTime.now().toUtc().add(ttl);
 
     await _client.from(_otpTable).upsert({
       'phone': phone,
       'otp_hash': hashed,
       'expires_at': expiresAt.toIso8601String(),
       'attempts': 0,
-      'created_at': DateTime.now().toIso8601String(),
-    });
+      'created_at': DateTime.now().toUtc().toIso8601String(),
+    }, onConflict: 'phone');
 
     // NOTE: integrate SMS provider on backend
     return otp; // DEV ONLY
@@ -166,12 +166,16 @@ class SupabaseDbAuthRepo {
         .eq('phone', phone)
         .maybeSingle();
 
-    if (row == null) return false;
+    if (row == null) {
+      throw 'No OTP request found for this phone. Please resend code.';
+    }
 
-    final expiresAt = DateTime.parse(row['expires_at'] as String);
-    if (DateTime.now().isAfter(expiresAt)) {
+    final expiresAtRaw = row['expires_at'] as String;
+    final expiresAt = DateTime.parse(expiresAtRaw).toUtc();
+
+    if (DateTime.now().toUtc().isAfter(expiresAt)) {
       await _client.from(_otpTable).delete().eq('phone', phone);
-      return false;
+      throw 'OTP has expired. Please resend code.';
     }
 
     final storedHash = row['otp_hash'] as String?;
@@ -180,7 +184,7 @@ class SupabaseDbAuthRepo {
           .from(_otpTable)
           .update({'attempts': (row['attempts'] as int) + 1})
           .eq('phone', phone);
-      return false;
+      throw 'Invalid OTP code. Please try again.';
     }
 
     await _client.from(_otpTable).delete().eq('phone', phone);
@@ -258,5 +262,20 @@ class SupabaseDbAuthRepo {
         .delete()
         .eq('user_id', userId)
         .eq('device_id', deviceId);
+  }
+
+  Future<void> updateFcmToken({
+    required String userId,
+    required String deviceId,
+    required String token,
+  }) async {
+    // We update the existing device record with the new FCM token
+    await _client
+        .from('user_devices')
+        .update({
+          'fcm_token': token,
+          'last_active': DateTime.now().toIso8601String(),
+        })
+        .match({'user_id': userId, 'device_id': deviceId});
   }
 }

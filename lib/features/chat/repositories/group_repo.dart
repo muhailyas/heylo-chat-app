@@ -8,7 +8,9 @@ class GroupRepo {
     required String name,
     required String createdBy,
     String? avatarUrl,
+
     required List<String> memberUserIds,
+    bool isCommunity = false,
   }) async {
     print('[GroupRepo] Creating group: $name by $createdBy');
     final List<dynamic> res = await _client
@@ -20,8 +22,9 @@ class GroupRepo {
         })
         .select('id');
 
-    if (res.isEmpty)
+    if (res.isEmpty) {
       throw Exception('Failed to create group: No data returned');
+    }
     final groupId = res.first['id'] as String;
 
     // 2. Add members (including creator)

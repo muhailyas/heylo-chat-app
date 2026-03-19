@@ -23,6 +23,8 @@ class ChatConversationItem {
   final int unreadCount;
   final bool isGroup;
   final Map<String, dynamic>? groupData;
+  final bool isArchived;
+  final bool isCommunity;
 
   const ChatConversationItem({
     required this.peerId,
@@ -32,6 +34,8 @@ class ChatConversationItem {
     this.unreadCount = 0,
     this.isGroup = false,
     this.groupData,
+    this.isArchived = false,
+    this.isCommunity = false,
   });
 
   String get name => isGroup
@@ -51,6 +55,17 @@ class ChatConversationItem {
 
     final type = lastMessage['type'] as String? ?? 'text';
     final content = lastMessage['content'] as String? ?? '';
+    final isViewOnce = lastMessage['is_view_once'] as bool? ?? false;
+
+    // Check if vanish mode is active (last message is a toggle with non-'off' content)
+    if (type == 'vanish_toggle' && content != 'off') {
+      return '🔒 Disappearing messages enabled';
+    }
+
+    // If the last message is in vanish mode, show indicator
+    if (isViewOnce && type != 'vanish_toggle') {
+      return '🔒 Disappearing message';
+    }
 
     switch (type) {
       case 'text':
@@ -84,6 +99,10 @@ class ChatConversationItem {
         return '📞 $base';
       case 'revoked':
         return '🚫 Message deleted';
+      case 'vanish_toggle':
+        return content == 'off'
+            ? 'Disappearing messages turned off'
+            : '🔒 Disappearing messages enabled';
       default:
         return content.isNotEmpty ? content : '[$type]';
     }
@@ -152,6 +171,7 @@ class ConversationNotifier extends _$ConversationNotifier {
                 payload.newRecord.isNotEmpty
                     ? payload.newRecord
                     : payload.oldRecord,
+                payload.eventType,
               );
             },
           )
@@ -255,10 +275,16 @@ class ConversationNotifier extends _$ConversationNotifier {
     // Extract peer IDs and Group IDs
     final uids = <String>{};
     final gids = <String>{};
+    final groupMap = <String, Map<String, dynamic>>{};
+
     for (var msg in rawMessages) {
       final gid = msg['group_id'] as String?;
       if (gid != null) {
-        gids.add(gid);
+        if (msg.containsKey('group_info') && msg['group_info'] != null) {
+          groupMap[gid] = msg['group_info'] as Map<String, dynamic>;
+        } else {
+          gids.add(gid);
+        }
       } else {
         final sender = msg['sender_id'];
         final receiver = msg['receiver_id'];
@@ -271,8 +297,7 @@ class ConversationNotifier extends _$ConversationNotifier {
     final profiles = await _profileRepo.fetchUsers(uids.toList());
     final profileMap = {for (var p in profiles) p.uid: p};
 
-    // Fetch groups
-    final groupMap = <String, Map<String, dynamic>>{};
+    // Fetch remaining groups (if any not cached)
     if (gids.isNotEmpty) {
       try {
         final res = await Supabase.instance.client
@@ -290,40 +315,74 @@ class ConversationNotifier extends _$ConversationNotifier {
     // Fetch local contacts
     final contactMap = await _fetchLocalContactNames();
 
-    return rawMessages.map((msg) {
-      final gid = msg['group_id'] as String?;
-      if (gid != null) {
-        return ChatConversationItem(
-          peerId: gid,
-          lastMessage: msg,
-          isGroup: true,
-          groupData: groupMap[gid],
-        );
-      }
+    // Fetch archived status
+    final prefs = await SharedPreferences.getInstance();
 
-      final sender = msg['sender_id'];
-      final receiver = msg['receiver_id'];
-      final peerId = sender == _myId ? receiver : sender;
+    return rawMessages
+        .map((msg) {
+          final gid = msg['group_id'] as String?;
+          final peerId =
+              gid ??
+              (msg['sender_id'] == _myId
+                  ? msg['receiver_id']
+                  : msg['sender_id']);
+          if (peerId == null) {
+            return null;
+          }
 
-      final profile = profileMap[peerId];
-      String? contactName;
-      if (profile != null) {
-        final normalizedPhone = PhoneUtils.normalize(profile.phone);
-        if (normalizedPhone != null) {
-          contactName = contactMap[normalizedPhone];
-        }
-      }
+          final isGroupPeer = gid != null;
+          final clearedKey = isGroupPeer
+              ? 'cleared_at_group:$peerId'
+              : 'cleared_at_$peerId';
+          final clearedAtStr = prefs.getString(clearedKey);
 
-      return ChatConversationItem(
-        peerId: peerId,
-        lastMessage: msg,
-        profile: profile,
-        contactName: contactName,
-      );
-    }).toList();
+          if (clearedAtStr != null) {
+            final clearedAt = DateTime.parse(clearedAtStr);
+            final createdAt = DateTime.parse(msg['created_at']);
+            if (createdAt.difference(clearedAt).inSeconds <= 0) {
+              // Safety margin
+              return null;
+            }
+          }
+
+          final isArchived = prefs.getBool('archive_$peerId') ?? false;
+
+          if (gid != null) {
+            return ChatConversationItem(
+              peerId: gid,
+              lastMessage: msg,
+              isGroup: true,
+              groupData: groupMap[gid],
+              isArchived: isArchived,
+              isCommunity: groupMap[gid]?['is_community'] ?? false,
+            );
+          }
+
+          final profile = profileMap[peerId];
+          String? contactName;
+          if (profile != null) {
+            final normalizedPhone = PhoneUtils.normalize(profile.phone);
+            if (normalizedPhone != null) {
+              contactName = contactMap[normalizedPhone];
+            }
+          }
+
+          return ChatConversationItem(
+            peerId: peerId,
+            lastMessage: msg,
+            profile: profile,
+            contactName: contactName,
+            isArchived: isArchived,
+          );
+        })
+        .whereType<ChatConversationItem>()
+        .toList();
   }
 
-  Future<void> _refreshSingle(Map<String, dynamic> newMsg) async {
+  Future<void> _refreshSingle(
+    Map<String, dynamic> newMsg,
+    PostgresChangeEvent event,
+  ) async {
     // Optimistic up-to-top
     final current = state.value;
     if (current == null) return;
@@ -347,12 +406,15 @@ class ConversationNotifier extends _$ConversationNotifier {
 
       int newUnread = existing.unreadCount;
       if (gid != null) {
-        // Simple simplified logic for group unread: increment if not sender
-        if (sender != _myId) newUnread++;
+        // Increment only on INSERT for groups
+        if (event == PostgresChangeEvent.insert && sender != _myId) {
+          newUnread++;
+        }
       } else {
         if (isRead) {
           newUnread = 0;
-        } else if (sender != _myId) {
+        } else if (event == PostgresChangeEvent.insert && sender != _myId) {
+          // Increment only on INSERT for DMs
           newUnread++;
         }
       }
@@ -409,5 +471,91 @@ class ConversationNotifier extends _$ConversationNotifier {
 
   Future<void> loadMore() async {
     // Pagination not supported in MVP
+  }
+
+  Future<void> deleteConversation(String peerId, bool isGroup) async {
+    final myId = _myId;
+    if (myId == null) return;
+
+    // Optimistic remove
+    final current = state.value;
+    if (current != null) {
+      final newItems = current.items.where((i) => i.peerId != peerId).toList();
+      state = AsyncValue.data(current.copyWith(items: newItems));
+    }
+
+    // Local Soft Delete / Hide
+    // We use the same 'cleared_at' mechanic or a 'deleted_conversations' list
+    final prefs = await SharedPreferences.getInstance();
+
+    // 1. Mark as hidden/deleted in prefs
+    // We can use a simplified 'deleted_chat_ID' bool
+    await prefs.setBool('deleted_conversation_$peerId', true);
+
+    // 2. Also update 'cleared_at' to now, so if they reopen it, it's empty
+    await prefs.setString(
+      'cleared_at_group:$peerId',
+      DateTime.now().toUtc().toIso8601String(),
+    );
+    if (!isGroup) {
+      await prefs.setString(
+        'cleared_at_$peerId',
+        DateTime.now().toUtc().toIso8601String(),
+      );
+    }
+  }
+
+  Future<void> archiveConversation(String peerId) async {
+    // Local archive logic using SharedPreferences for MVP
+    final prefs = await SharedPreferences.getInstance();
+    // Toggle? Or Set? User asked to see archived tabs. Usually "Archive" means TRUE.
+    // Check if already archived?
+    // Let's assume this is "Set Archive = true" action.
+    await prefs.setBool('archive_$peerId', true);
+
+    final current = state.value;
+    if (current != null) {
+      final newItems = current.items.map((i) {
+        if (i.peerId == peerId) {
+          return ChatConversationItem(
+            peerId: i.peerId,
+            lastMessage: i.lastMessage,
+            profile: i.profile,
+            contactName: i.contactName,
+            unreadCount: i.unreadCount,
+            isGroup: i.isGroup,
+            groupData: i.groupData,
+            isArchived: true,
+          );
+        }
+        return i;
+      }).toList();
+      state = AsyncValue.data(current.copyWith(items: newItems));
+    }
+  }
+
+  Future<void> unarchiveConversation(String peerId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('archive_$peerId');
+
+    final current = state.value;
+    if (current != null) {
+      final newItems = current.items.map((i) {
+        if (i.peerId == peerId) {
+          return ChatConversationItem(
+            peerId: i.peerId,
+            lastMessage: i.lastMessage,
+            profile: i.profile,
+            contactName: i.contactName,
+            unreadCount: i.unreadCount,
+            isGroup: i.isGroup,
+            groupData: i.groupData,
+            isArchived: false,
+          );
+        }
+        return i;
+      }).toList();
+      state = AsyncValue.data(current.copyWith(items: newItems));
+    }
   }
 }

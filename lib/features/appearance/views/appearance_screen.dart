@@ -393,8 +393,8 @@ class _OpacitySlider extends StatelessWidget {
             ),
             child: Slider(
               value: currentValue,
-              min: 0.2, // Don't allow fully transparent
-              max: 1.0,
+              min: 0.2,
+              max: 0.7,
               onChanged: onChanged,
             ),
           ),

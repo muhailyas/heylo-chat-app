@@ -9,7 +9,9 @@ class ChatTile extends StatelessWidget {
   final bool muted;
   final String? avatarUrl;
   final bool isOnline;
+
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
   final List<String> typingUsers;
   final bool isGroup;
   final String? searchQuery;
@@ -23,6 +25,7 @@ class ChatTile extends StatelessWidget {
     required this.unread,
     required this.muted,
     required this.onTap,
+    this.onLongPress,
     required this.peerId,
     this.avatarUrl,
     this.isOnline = false,
@@ -38,169 +41,201 @@ class ChatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-          child: Row(
-            children: [
-              // Avatar
-              Stack(
-                children: [
-                  AvatarImage(
-                    url: avatarUrl,
-                    radius: 26,
-                    fallbackName: name,
-                    heroTag: heroTag ?? 'avatar_$peerId',
-                  ),
-                  if (isOnline)
-                    Positioned(
-                      right: 0,
-                      bottom: 0,
-                      child: Container(
-                        width: 14,
-                        height: 14,
-                        decoration: BoxDecoration(
-                          color: theme.primaryColor,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: theme.scaffoldBackgroundColor,
-                            width: 2,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: Row(
+              children: [
+                // Avatar with Status
+                Stack(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 5,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: AvatarImage(
+                        url: avatarUrl,
+                        radius: 28,
+                        fallbackName: name,
+                        heroTag: heroTag ?? 'avatar_$peerId',
+                      ),
+                    ),
+                    if (isOnline)
+                      Positioned(
+                        right: 2,
+                        bottom: 2,
+                        child: Container(
+                          width: 14,
+                          height: 14,
+                          decoration: BoxDecoration(
+                            color: Colors.greenAccent,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: theme.scaffoldBackgroundColor,
+                              width: 2.5,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 2,
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(width: 16),
-              // Content
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: searchQuery != null && searchQuery!.isNotEmpty
-                              ? _buildHighlightedText(
-                                  context,
-                                  theme,
-                                  name,
-                                  baseWeight: FontWeight.w600,
-                                )
-                              : Text(
-                                  name,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: theme.colorScheme.onSurface,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                        ),
-                        Text(
-                          time,
-                          style: TextStyle(
-                            color: theme.colorScheme.onSurface.withOpacity(0.5),
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: typingUsers.isNotEmpty
-                              ? Text(
-                                  typingUsers.isNotEmpty
-                                      ? (isGroup
-                                            ? (typingUsers.length == 1
-                                                  ? '${typingUsers.first} is typing...'
-                                                  : '${typingUsers.length} people are typing...')
-                                            : 'Typing...')
-                                      : message,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: typingUsers.isNotEmpty
-                                        ? theme.colorScheme.primary
-                                        : (unread > 0
-                                              ? theme.colorScheme.onSurface
-                                              : theme.colorScheme.onSurface
-                                                    .withOpacity(0.6)),
-                                    fontSize: 14,
-                                    fontWeight:
-                                        unread > 0 || typingUsers.isNotEmpty
-                                        ? FontWeight.w600
-                                        : FontWeight.normal,
-                                    fontStyle: typingUsers.isNotEmpty
-                                        ? FontStyle.italic
-                                        : FontStyle.normal,
-                                  ),
-                                )
-                              : searchQuery != null && searchQuery!.isNotEmpty
-                              ? _buildHighlightedText(
-                                  context,
-                                  theme,
-                                  message,
-                                  baseColor: theme.colorScheme.onSurface
-                                      .withOpacity(0.6),
-                                )
-                              : Text(
-                                  message,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: unread > 0
-                                        ? theme.colorScheme.onSurface
-                                        : theme.colorScheme.onSurface
-                                              .withOpacity(0.6),
-                                    fontSize: 14,
-                                    fontWeight: unread > 0
-                                        ? FontWeight.w600
-                                        : FontWeight.normal,
-                                    fontStyle: FontStyle.normal,
-                                  ),
-                                ),
-                        ),
-                        if (muted) ...[
-                          const SizedBox(width: 6),
-                          Icon(
-                            Icons.volume_off_rounded,
-                            size: 16,
-                            color: theme.colorScheme.onSurface.withOpacity(0.4),
-                          ),
-                        ],
-                        if (unread > 0) ...[
-                          const SizedBox(width: 12),
-                          Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primary,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Text(
-                              unread > 9 ? '9+' : unread.toString(),
-                              style: TextStyle(
-                                color: theme.colorScheme.onPrimary,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(width: 16),
+
+                // Content
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child:
+                                searchQuery != null && searchQuery!.isNotEmpty
+                                ? _buildHighlightedText(
+                                    context,
+                                    theme,
+                                    name,
+                                    baseWeight: FontWeight.bold,
+                                  )
+                                : Text(
+                                    name,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: theme.colorScheme.onSurface,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                      letterSpacing: 0.3,
+                                    ),
+                                  ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            time,
+                            style: TextStyle(
+                              color: unread > 0
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.onSurface.withOpacity(
+                                      0.5,
+                                    ),
+                              fontSize: 11,
+                              fontWeight: unread > 0
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: typingUsers.isNotEmpty
+                                ? Text(
+                                    isGroup
+                                        ? (typingUsers.length == 1
+                                              ? '${typingUsers.first} is typing...'
+                                              : '${typingUsers.length} people are typing...')
+                                        : 'Typing...',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: theme.colorScheme.primary,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                  )
+                                : searchQuery != null && searchQuery!.isNotEmpty
+                                ? _buildHighlightedText(
+                                    context,
+                                    theme,
+                                    message,
+                                    baseColor: theme.colorScheme.onSurface
+                                        .withOpacity(0.6),
+                                  )
+                                : Text(
+                                    message,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: unread > 0
+                                          ? theme.colorScheme.onSurface
+                                          : theme.colorScheme.onSurface
+                                                .withOpacity(0.6),
+                                      fontSize: 14,
+                                      height: 1.2,
+                                      fontWeight: unread > 0
+                                          ? FontWeight.w600
+                                          : FontWeight.normal,
+                                    ),
+                                  ),
+                          ),
+                          if (muted) ...[
+                            const SizedBox(width: 6),
+                            Icon(
+                              Icons.volume_off_rounded,
+                              size: 16,
+                              color: theme.colorScheme.onSurface.withOpacity(
+                                0.4,
+                              ),
+                            ),
+                          ],
+                          if (unread > 0) ...[
+                            const SizedBox(width: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primary,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: theme.colorScheme.primary
+                                        .withOpacity(0.4),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Text(
+                                unread > 99 ? '99+' : unread.toString(),
+                                style: TextStyle(
+                                  color: theme.colorScheme.onPrimary,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

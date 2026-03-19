@@ -7,7 +7,6 @@ import '../../../core/router/route_generator.dart';
 import '../../../core/widgets/common_switch_state.dart';
 import '../models/contact_presence.dart';
 import '../view_models/notifiers/new_chat_notifier.dart';
-import 'tabs/chats_tab.dart';
 import 'widgets/contact_shimmer.dart';
 
 class NewChatScreen extends ConsumerStatefulWidget {

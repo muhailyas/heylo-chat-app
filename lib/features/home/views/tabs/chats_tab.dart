@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/providers/contact_provider.dart';
 import '../../../../core/router/route_generator.dart';
+import '../../../stories/views/widgets/stories_bar.dart';
 import '../../view_models/notifiers/conversation_notifier.dart';
 import '../../view_models/states/chat_search_query_provider.dart';
 import '../../view_models/states/message_search_provider.dart';
@@ -28,21 +29,27 @@ class ChatsTab extends ConsumerWidget {
         authState.userId ?? Supabase.instance.client.auth.currentUser?.id;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 0),
       child: conversationAsync.when(
         data: (state) {
           final allConversations = state.items;
-          final conversations = searchQuery.isEmpty
-              ? allConversations
-              : allConversations
-                    .where((c) => c.name.toLowerCase().contains(searchQuery))
-                    .toList();
+          final archivedCount = allConversations
+              .where((c) => c.isArchived)
+              .length;
+          final activeConversations = allConversations
+              .where(
+                (c) =>
+                    c.name.toLowerCase().contains(searchQuery) && !c.isArchived,
+              )
+              .toList();
 
           return RefreshIndicator(
             onRefresh: () async {
-              await ref.read(conversationProvider.future);
+              // ignore: unused_result
+              await ref.refresh(conversationProvider.future);
               if (searchQuery.isNotEmpty) {
-                return ref.refresh(messageSearchProvider.future);
+                // ignore: unused_result
+                await ref.refresh(messageSearchProvider.future);
               }
             },
             child: CustomScrollView(
@@ -50,11 +57,15 @@ class ChatsTab extends ConsumerWidget {
                 parent: BouncingScrollPhysics(),
               ),
               slivers: [
-                if (conversations.isNotEmpty) ...[
+                const SliverToBoxAdapter(child: StoriesBar()),
+                if (activeConversations.isNotEmpty) ...[
                   if (searchQuery.isNotEmpty)
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 8,
+                          horizontal: 16,
+                        ),
                         child: Text(
                           "Contacts",
                           style: Theme.of(context).textTheme.titleSmall
@@ -65,9 +76,39 @@ class ChatsTab extends ConsumerWidget {
                         ),
                       ),
                     ),
+
+                  // Archived Tile (only if search is empty and has archived)
+                  if (searchQuery.isEmpty && archivedCount > 0)
+                    SliverToBoxAdapter(
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 4,
+                        ),
+                        leading: const Icon(
+                          Icons.archive_outlined,
+                          color: Colors.grey,
+                        ),
+                        title: const Text(
+                          'Archived',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        trailing: Text(
+                          '$archivedCount',
+                          style: const TextStyle(color: Colors.grey),
+                        ),
+                        onTap: () {
+                          Navigator.pushNamed(
+                            context,
+                            RouteGenerator.archivedChats,
+                          );
+                        },
+                      ),
+                    ),
+
                   SliverList(
                     delegate: SliverChildBuilderDelegate((context, i) {
-                      final item = conversations[i];
+                      final item = activeConversations[i];
                       // Presence
                       final presenceState = ref.watch(userPresenceProvider);
                       final isOnline =
@@ -79,14 +120,18 @@ class ChatsTab extends ConsumerWidget {
 
                       return Consumer(
                         builder: (context, ref, child) {
-                          final savedName = item.profile?.phone != null
+                          final savedName =
+                              (!item.isGroup && item.profile?.phone != null)
                               ? ref.watch(
                                   contactNameProvider(item.profile!.phone),
                                 )
                               : null;
-                          final String displayName =
-                              savedName ??
-                              (item.name.isNotEmpty ? item.name : item.peerId);
+                          final String displayName = item.isGroup
+                              ? item.name
+                              : (savedName ??
+                                    (item.name.isNotEmpty
+                                        ? item.name
+                                        : item.peerId));
 
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
@@ -100,12 +145,18 @@ class ChatsTab extends ConsumerWidget {
                               peerId: item.peerId,
                               muted: false,
                               isOnline: isOnline,
+                              isGroup: item.isGroup,
                               heroTag: 'chat_${item.peerId}',
+                              onLongPress: () =>
+                                  _showConversationOptions(context, item, ref),
                               onTap: () {
                                 final heroTag = 'chat_${item.peerId}';
+                                final route = item.peerId == 'heylo_ai'
+                                    ? RouteGenerator.aiChatRoom
+                                    : RouteGenerator.chatRoom;
                                 Navigator.pushNamed(
                                   context,
-                                  RouteGenerator.chatRoom,
+                                  route,
                                   arguments: ChatRoomArgs(
                                     name: displayName,
                                     peerId: item.peerId,
@@ -113,18 +164,18 @@ class ChatsTab extends ConsumerWidget {
                                     phone: item.profile?.phone ?? '',
                                     isGroup: item.isGroup,
                                     groupId: item.isGroup ? item.peerId : null,
+                                    isCommunity: item.isCommunity,
                                     heroTag: heroTag,
                                   ),
                                 );
                               },
                               typingUsers: typingUsers,
-                              isGroup: item.isGroup,
                               searchQuery: searchQuery,
                             ),
                           );
                         },
                       );
-                    }, childCount: conversations.length),
+                    }, childCount: activeConversations.length),
                   ),
                 ],
 
@@ -136,7 +187,7 @@ class ChatsTab extends ConsumerWidget {
                       return messageSearch.when(
                         data: (messages) {
                           if (messages.isEmpty) {
-                            if (conversations.isEmpty) {
+                            if (activeConversations.isEmpty) {
                               return SliverFillRemaining(
                                 hasScrollBody: false,
                                 child: Center(
@@ -163,9 +214,9 @@ class ChatsTab extends ConsumerWidget {
                               SliverToBoxAdapter(
                                 child: Padding(
                                   padding: const EdgeInsets.fromLTRB(
-                                    0,
                                     16,
-                                    0,
+                                    16,
+                                    16,
                                     8,
                                   ),
                                   child: Text(
@@ -235,7 +286,7 @@ class ChatsTab extends ConsumerWidget {
                                   String messagePrefix = '';
 
                                   if (isGroupMsg) {
-                                    displayName = groupName ?? 'Group';
+                                    displayName = groupName;
                                     final sName =
                                         (senderName != null &&
                                             senderName.isNotEmpty)
@@ -243,9 +294,8 @@ class ChatsTab extends ConsumerWidget {
                                         : (senderPhone ?? 'Unknown');
                                     messagePrefix = isMe ? 'You: ' : '$sName: ';
                                   } else {
-                                    // 1:1 Chat - The Title should ALWAYS represent the OTHER person
+                                    // 1:1 Chat
                                     if (isMe) {
-                                      // I sent it -> Title is the Receiver
                                       displayName =
                                           (receiverName != null &&
                                               receiverName.isNotEmpty)
@@ -255,7 +305,6 @@ class ChatsTab extends ConsumerWidget {
                                                 'Chat');
                                       messagePrefix = 'You: ';
                                     } else {
-                                      // I received it -> Title is the Sender
                                       displayName =
                                           (senderName != null &&
                                               senderName.isNotEmpty)
@@ -263,8 +312,7 @@ class ChatsTab extends ConsumerWidget {
                                           : (senderPhone ??
                                                 msgSenderId ??
                                                 'Unknown');
-                                      messagePrefix =
-                                          ''; // No "Sender:" prefix in 1:1 subtitle
+                                      messagePrefix = '';
                                     }
                                   }
                                   final targetPeerId = isGroupMsg
@@ -294,25 +342,25 @@ class ChatsTab extends ConsumerWidget {
                                           targetPeerId = msg['group_id'] ?? '';
                                           targetAvatar = '';
                                         } else {
-                                          if (isMe) {
-                                            // Message sent by me -> Navigate to Receiver's chat room
-                                            targetPeerId = msgReceiverId ?? '';
-                                            targetAvatar = receiverAvatar ?? '';
-                                          } else {
-                                            // Message received by me -> Navigate to Sender's chat room
-                                            targetPeerId = msgSenderId ?? '';
-                                            targetAvatar = senderAvatar ?? '';
-                                          }
+                                          targetPeerId = isMe
+                                              ? (msgReceiverId ?? '')
+                                              : (msgSenderId ?? '');
+                                          targetAvatar = isMe
+                                              ? (receiverAvatar ?? '')
+                                              : (senderAvatar ?? '');
                                         }
 
-                                        if (targetPeerId.isEmpty) {
-                                          ScaffoldMessenger.of(
+                                        if (targetPeerId == 'heylo_ai') {
+                                          Navigator.pushNamed(
                                             context,
-                                          ).showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                'Cannot navigate: Target ID is missing.',
-                                              ),
+                                            RouteGenerator.aiChatRoom,
+                                            arguments: ChatRoomArgs(
+                                              name: 'Heylo AI',
+                                              peerId: 'heylo_ai',
+                                              avatarUrl: '', // Local asset used
+                                              phone: '',
+                                              isGroup: false,
+                                              heroTag: 'avatar_heylo_ai',
                                             ),
                                           );
                                           return;
@@ -325,12 +373,17 @@ class ChatsTab extends ConsumerWidget {
                                             name: targetNameForNav,
                                             peerId: targetPeerId,
                                             avatarUrl: targetAvatar,
-                                            phone: '',
+                                            phone: isGroup
+                                                ? ''
+                                                : (isMe
+                                                      ? (receiverPhone ?? '')
+                                                      : (senderPhone ?? '')),
                                             isGroup: isGroup,
                                             groupId: isGroup
                                                 ? targetPeerId
                                                 : null,
                                             highlightMessageId: msg['id'],
+                                            heroTag: 'msg_${msg['id']}',
                                           ),
                                         );
                                       },
@@ -345,8 +398,9 @@ class ChatsTab extends ConsumerWidget {
                             ],
                           );
                         },
-                        loading: () =>
-                            const SliverToBoxAdapter(child: ChatListShimmer()),
+                        loading: () => const SliverToBoxAdapter(
+                          child: ChatListShimmer(showStories: false),
+                        ),
                         error: (err, _) => SliverToBoxAdapter(
                           child: Padding(
                             padding: const EdgeInsets.all(16),
@@ -363,7 +417,7 @@ class ChatsTab extends ConsumerWidget {
                   ),
                 ],
 
-                if (conversations.isEmpty && searchQuery.isEmpty)
+                if (activeConversations.isEmpty && searchQuery.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: EmptyStateWidget(
@@ -399,26 +453,110 @@ class ChatsTab extends ConsumerWidget {
       ),
     );
   }
-}
 
-class ChatRoomArgs {
-  final String name;
-  final String peerId;
-  final String avatarUrl;
-  final String phone;
-  final bool isGroup;
-  final String? groupId;
-  final String? highlightMessageId;
-  final String? heroTag;
+  void _showConversationOptions(
+    BuildContext context,
+    ChatConversationItem item,
+    WidgetRef ref,
+  ) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Theme.of(context).cardColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Theme.of(context).dividerColor.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 16),
+            ListTile(
+              leading: Icon(
+                Icons.archive_outlined,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+              title: Text(
+                'Archive',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              onTap: () {
+                Navigator.pop(ctx);
+                ref
+                    .read(conversationProvider.notifier)
+                    .archiveConversation(item.peerId);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Conversation archived')),
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.delete_outline,
+                color: Colors.redAccent,
+              ),
+              title: const Text(
+                'Delete',
+                style: TextStyle(
+                  color: Colors.redAccent,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              onTap: () {
+                Navigator.pop(ctx);
+                _confirmDelete(context, item, ref);
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
 
-  ChatRoomArgs({
-    required this.name,
-    required this.peerId,
-    required this.avatarUrl,
-    required this.phone,
-    this.isGroup = false,
-    this.groupId,
-    this.highlightMessageId,
-    this.heroTag,
-  });
+  void _confirmDelete(
+    BuildContext context,
+    ChatConversationItem item,
+    WidgetRef ref,
+  ) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Theme.of(context).cardColor,
+        title: const Text('Delete Conversation?'),
+        content: const Text(
+          'This will clear the chat history from your device. It cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              ref
+                  .read(conversationProvider.notifier)
+                  .deleteConversation(item.peerId, item.isGroup);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Conversation deleted')),
+              );
+            },
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
 }

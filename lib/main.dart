@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/constants/app_colors.dart';
 import 'core/constants/app_constants.dart';
 import 'core/router/route_generator.dart';
+import 'core/services/gemini_service.dart';
 import 'features/appearance/models/app_theme_config.dart';
 import 'features/appearance/view_models/theme_notifier.dart';
 import 'features/auth/view_model/notifiers/auth_notifier.dart';
@@ -21,6 +22,9 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   await dotenv.load(fileName: ".env");
+
+  // Initialize Services
+  GeminiService().init();
 
   await Supabase.initialize(
     url: dotenv.env['SUPABASE_URL']!,
@@ -54,8 +58,7 @@ class _AppRootState extends ConsumerState<AppRoot> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached ||
-        state == AppLifecycleState.hidden) {
+        state == AppLifecycleState.detached) {
       ref.read(authProvider.notifier).updateLastSeen();
     }
   }
@@ -108,13 +111,18 @@ class _AppRootState extends ConsumerState<AppRoot> with WidgetsBindingObserver {
   }
 
   ThemeData _buildDarkTheme(AppThemeConfig config) {
+    final effectivePrimary = config.primaryColor.withOpacity(
+      config.primaryOpacity,
+    );
     return ThemeData.dark().copyWith(
-      primaryColor: config.primaryColor,
+      primaryColor: effectivePrimary,
       scaffoldBackgroundColor: config.darkBackground,
+      canvasColor: config.darkSurface,
+      secondaryHeaderColor: effectivePrimary.withOpacity(0.1),
       colorScheme: ColorScheme.dark(
-        primary: config.primaryColor.withOpacity(config.primaryOpacity),
+        primary: effectivePrimary,
         onPrimary: Colors.white,
-        secondary: config.primaryColor.withOpacity(config.primaryOpacity),
+        secondary: effectivePrimary,
         onSecondary: Colors.white,
         surface: config.darkSurface,
         onSurface: AppColors.darkTextPrimary,
@@ -154,13 +162,18 @@ class _AppRootState extends ConsumerState<AppRoot> with WidgetsBindingObserver {
   }
 
   ThemeData _buildLightTheme(AppThemeConfig config) {
+    final effectivePrimary = config.primaryColor.withOpacity(
+      config.primaryOpacity,
+    );
     return ThemeData.light().copyWith(
-      primaryColor: config.primaryColor,
+      primaryColor: effectivePrimary,
       scaffoldBackgroundColor: config.lightBackground,
+      canvasColor: config.lightSurface,
+      secondaryHeaderColor: effectivePrimary.withOpacity(0.1),
       colorScheme: ColorScheme.light(
-        primary: config.primaryColor.withOpacity(config.primaryOpacity),
+        primary: effectivePrimary,
         onPrimary: Colors.white,
-        secondary: config.primaryColor.withOpacity(config.primaryOpacity),
+        secondary: effectivePrimary,
         onSecondary: Colors.white,
         surface: config.lightSurface,
         onSurface: AppColors.lightTextPrimary,

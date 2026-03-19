@@ -7,8 +7,8 @@ import 'package:heylo/core/providers/contact_provider.dart';
 import 'package:heylo/core/router/route_generator.dart';
 import 'package:heylo/features/auth/view_model/notifiers/auth_notifier.dart';
 import 'package:heylo/features/calls/view_models/notifiers/call_history_notifier.dart';
-import 'package:heylo/features/home/views/tabs/chats_tab.dart';
 import 'package:heylo/features/home/views/widgets/calls_tile.dart';
+import 'package:heylo/features/home/views/widgets/chat_list_shimmer.dart';
 import 'package:heylo/features/home/views/widgets/empty_state_widget.dart';
 import 'package:heylo/features/profile/view_models/notifiers/profile_notifier.dart';
 
@@ -22,90 +22,105 @@ class CallsTab extends ConsumerWidget {
 
     final historyAsync = ref.watch(callHistoryProvider(userId));
 
-    return historyAsync.when(
-      data: (records) {
-        if (records.isEmpty) {
-          return Center(
-            child: EmptyStateWidget(
-              icon: Icons.call_rounded,
-              title: "No call history yet",
-              subtitle: "Your recent calls will appear here",
-              actionLabel: "Start a call",
-              onAction: () {
-                Navigator.pushNamed(context, RouteGenerator.newChatContact);
-              },
-            ),
-          );
-        }
-        return ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          physics: const BouncingScrollPhysics(),
-          itemCount: records.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 10),
-          itemBuilder: (_, i) {
-            final record = records[i];
-            final isIncoming = record.receiverId == userId;
-            final peerId = isIncoming ? record.callerId : record.receiverId;
-
-            return Consumer(
-              builder: (context, ref, child) {
-                final profileAsync = ref.watch(profileByUidProvider(peerId));
-                final userModel = profileAsync.value;
-                final phone = userModel?.phone;
-
-                final savedName = phone != null
-                    ? ref.watch(contactNameProvider(phone))
-                    : null;
-
-                final String displayName;
-                final String? secondaryName;
-
-                if (savedName != null) {
-                  displayName = savedName;
-                  secondaryName = null;
-                } else if (phone != null) {
-                  displayName = phone;
-                  secondaryName = userModel?.name;
-                } else {
-                  displayName = userModel?.name ?? peerId;
-                  secondaryName = null;
-                }
-
-                final heroTag = 'call_${record.id}';
-
-                return CallTile(
-                  name: displayName,
-                  peerId: peerId,
-                  secondaryName: secondaryName,
-                  avatarUrl: userModel?.avatarUrl,
-                  type: record.callType.toLowerCase() == 'video'
-                      ? "Video"
-                      : "Voice",
-                  time: _formatTime(record.startedAt),
-                  isIncoming: isIncoming,
-                  status: record.status,
-                  heroTag: heroTag,
-                  onTap: () {
-                    Navigator.pushNamed(
-                      context,
-                      RouteGenerator.chatRoom,
-                      arguments: ChatRoomArgs(
-                        name: displayName,
-                        peerId: peerId,
-                        avatarUrl: userModel?.avatarUrl ?? '',
-                        phone: phone ?? '',
-                        heroTag: heroTag,
-                      ),
-                    );
-                  },
-                );
-              },
+    return RefreshIndicator(
+      onRefresh: () => ref.refresh(callHistoryProvider(userId).future),
+      child: historyAsync.when(
+        data: (records) {
+          if (records.isEmpty) {
+            return SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: SizedBox(
+                height: MediaQuery.of(context).size.height * 0.7,
+                child: Center(
+                  child: EmptyStateWidget(
+                    icon: Icons.call_rounded,
+                    title: "No call history yet",
+                    subtitle: "Your recent calls will appear here",
+                    actionLabel: "Start a call",
+                    onAction: () {
+                      Navigator.pushNamed(
+                        context,
+                        RouteGenerator.newChatContact,
+                      );
+                    },
+                  ),
+                ),
+              ),
             );
-          },
-        );
-      },
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text("Error: $e")),
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            physics: const AlwaysScrollableScrollPhysics(),
+            itemCount: records.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (_, i) {
+              final record = records[i];
+              final isIncoming = record.receiverId == userId;
+              final peerId = isIncoming ? record.callerId : record.receiverId;
+
+              return Consumer(
+                builder: (context, ref, child) {
+                  final profileAsync = ref.watch(profileByUidProvider(peerId));
+                  final userModel = profileAsync.value;
+                  final phone = userModel?.phone;
+
+                  final savedName = phone != null
+                      ? ref.watch(contactNameProvider(phone))
+                      : null;
+
+                  final String displayName;
+                  final String? secondaryName;
+
+                  if (savedName != null) {
+                    displayName = savedName;
+                    secondaryName = null;
+                  } else if (phone != null) {
+                    displayName = phone;
+                    secondaryName = userModel?.name;
+                  } else {
+                    displayName = userModel?.name ?? peerId;
+                    secondaryName = null;
+                  }
+
+                  final heroTag = 'call_${record.id}';
+
+                  return CallTile(
+                    name: displayName,
+                    peerId: peerId,
+                    secondaryName: secondaryName,
+                    avatarUrl: userModel?.avatarUrl,
+                    type: record.callType.toLowerCase() == 'video'
+                        ? "Video"
+                        : "Voice",
+                    time: _formatTime(record.startedAt),
+                    isIncoming: isIncoming,
+                    status: record.status,
+                    heroTag: heroTag,
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        RouteGenerator.chatRoom,
+                        arguments: ChatRoomArgs(
+                          name: displayName,
+                          peerId: peerId,
+                          avatarUrl: userModel?.avatarUrl ?? '',
+                          phone: phone ?? '',
+                          heroTag: heroTag,
+                        ),
+                      );
+                    },
+                  );
+                },
+              );
+            },
+          );
+        },
+        loading: () => const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: ChatListShimmer(),
+        ),
+        error: (e, _) => Center(child: Text("Error: $e")),
+      ),
     );
   }
 

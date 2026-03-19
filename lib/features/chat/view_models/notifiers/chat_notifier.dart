@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/providers/contact_provider.dart';
+import '../../../../core/services/gemini_service.dart';
 import '../../../../core/session/session_store.dart';
 import '../../models/chat_message.dart';
 import '../../repositories/chat_repo.dart';
@@ -23,6 +24,7 @@ part 'chat_notifier.g.dart';
 @riverpod
 class ChatNotifier extends _$ChatNotifier {
   late final ChatRepo _repo;
+  late final GroupRepo _groupRepo;
   RealtimeChannel? _realtimeChannel;
   RealtimeChannel? _typingChannel;
   Timer? _typingTimer;
@@ -30,14 +32,15 @@ class ChatNotifier extends _$ChatNotifier {
   final AudioPlayer _soundPlayer = AudioPlayer();
 
   String? _myId;
-  late final String _chatRoomId;
-  late final String _fullRoomId;
-  late final bool _isGroup;
+  late String _chatRoomId;
+  late String _fullRoomId;
+  late bool _isGroup;
   String? _myName;
 
   // Pagination
   String? _lastCreatedAt; // Timestamp cursor for Supabase
   String? _clearedAt; // Local timestamp for "Clear Chat"
+  DateTime? _vanishClearedAt;
   static const int _page = 20;
 
   // Voice Recording
@@ -56,6 +59,7 @@ class ChatNotifier extends _$ChatNotifier {
       _chatRoomId = roomId;
     }
     _repo = ChatRepo(Supabase.instance.client);
+    _groupRepo = GroupRepo(Supabase.instance.client);
     _init();
 
     ref.onDispose(() {
@@ -126,6 +130,13 @@ class ChatNotifier extends _$ChatNotifier {
             );
           }
         }
+      } else {
+        // Group Logic
+        final members = await _groupRepo.getGroupMembers(_chatRoomId);
+        if (ref.mounted) {
+          final isMember = members.any((m) => m['user_id'] == _myId);
+          state = state.copyWith(groupMembers: members, isLeftGroup: !isMember);
+        }
       }
     } catch (e) {
       debugPrint('[ChatNotifier] Init error: $e');
@@ -138,6 +149,20 @@ class ChatNotifier extends _$ChatNotifier {
   Future<void> _loadClearedStatus() async {
     final prefs = await SharedPreferences.getInstance();
     _clearedAt = prefs.getString('cleared_at_$_fullRoomId');
+    final vanishStr = prefs.getString('vanish_cleared_at_$_fullRoomId');
+    if (vanishStr != null) {
+      _vanishClearedAt = DateTime.tryParse(vanishStr);
+    }
+  }
+
+  Future<void> archiveChat() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('archived_$_fullRoomId', true);
+  }
+
+  Future<void> unarchiveChat() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('archived_$_fullRoomId');
   }
 
   Future<void> _playSentSound() async {
@@ -184,11 +209,20 @@ class ChatNotifier extends _$ChatNotifier {
       }
 
       final mapped = list.map(_map).whereType<ChatMessage>().toList();
+
+      final linked = _linkReplies(mapped);
+
+      // Apply Vanish Rules (Timers, Seen Status)
+      final filteredMessages = _applyVanishRules(linked);
+
+      final isVanish = _calculateVanishMode(filteredMessages);
+
       state = state.copyWith(
-        messages: _linkReplies(mapped),
+        messages: filteredMessages,
         hasMore: list.length == _page,
         isPaginating: false,
         error: null,
+        isVanishMode: isVanish,
       );
 
       // Save to cache
@@ -264,7 +298,14 @@ class ChatNotifier extends _$ChatNotifier {
                   ChatMessage.fromMap(m, _myId!).copyWith(chatId: _fullRoomId),
             )
             .toList();
-        state = state.copyWith(messages: _linkReplies(messages));
+
+        final linked = _linkReplies(messages);
+        final filtered = _applyVanishRules(linked);
+
+        state = state.copyWith(
+          messages: filtered,
+          isVanishMode: _calculateVanishMode(filtered),
+        );
       }
     } catch (e) {
       debugPrint('[ChatNotifier] Cache load error: $e');
@@ -295,10 +336,14 @@ class ChatNotifier extends _$ChatNotifier {
       _lastCreatedAt = list.last['created_at'];
       final mapped = list.map(_map).whereType<ChatMessage>().toList();
 
+      final allMessages = _linkReplies([...state.messages, ...mapped]);
+      final filteredAll = _applyVanishRules(allMessages);
+
       state = state.copyWith(
-        messages: _linkReplies([...state.messages, ...mapped]),
+        messages: filteredAll,
         isPaginating: false,
         hasMore: list.length == _page,
+        isVanishMode: _calculateVanishMode(filteredAll),
       );
     } catch (e) {
       debugPrint('[ChatNotifier] Load more error: $e');
@@ -337,32 +382,50 @@ class ChatNotifier extends _$ChatNotifier {
           final newMsg = _map(payload);
           if (newMsg == null) return;
 
-          // Prevent duplicates
-          final exists = state.messages.any(
+          // Filter incoming Vanish messages if they are from "before" we cleared
+          if (newMsg.isViewOnce &&
+              newMsg.type != ChatMessageType.vanish_toggle &&
+              _vanishClearedAt != null &&
+              newMsg.timestamp.isBefore(_vanishClearedAt!)) {
+            return;
+          }
+
+          // Prevent duplicates & Replace Optimistic
+          // Match by ID OR by (isMe + sending + same type)
+          final index = state.messages.indexWhere(
             (m) =>
                 m.id == newMsg.id ||
-                (m.status == ChatDeliveryStatus.sending &&
-                    m.content == newMsg.content),
+                (m.isMe &&
+                    m.status == ChatDeliveryStatus.sending &&
+                    m.type == newMsg.type &&
+                    // For text, content must match. For media, content (url vs path) won't match, so assume type match is enough (FIFO)
+                    (m.type == ChatMessageType.text
+                        ? m.content == newMsg.content
+                        : true)),
           );
 
-          if (!exists) {
+          if (index == -1) {
+            final newMessages = [newMsg, ...state.messages];
+            final linked = _linkReplies(newMessages);
             state = state.copyWith(
-              messages: _linkReplies([newMsg, ...state.messages]),
+              messages: linked,
+              isVanishMode: newMsg.type == ChatMessageType.vanish_toggle
+                  ? (newMsg.content != 'off')
+                  : state.isVanishMode,
             );
             _saveCache();
-          } else if (newMsg.isMe) {
-            // Replace optimistic
-            final index = state.messages.indexWhere(
-              (m) =>
-                  m.content == newMsg.content &&
-                  m.status == ChatDeliveryStatus.sending,
+          } else {
+            // Replace existing logic (optimistic turned real)
+            final updated = List<ChatMessage>.from(state.messages);
+            updated[index] = newMsg;
+            final linked = _linkReplies(updated);
+            state = state.copyWith(
+              messages: linked,
+              isVanishMode: newMsg.type == ChatMessageType.vanish_toggle
+                  ? (newMsg.content != 'off')
+                  : state.isVanishMode,
             );
-            if (index != -1) {
-              final updated = List<ChatMessage>.from(state.messages);
-              updated[index] = newMsg;
-              state = state.copyWith(messages: _linkReplies(updated));
-              _saveCache();
-            }
+            _saveCache();
           }
 
           if (!newMsg.isMe) {
@@ -377,12 +440,8 @@ class ChatNotifier extends _$ChatNotifier {
           final index = state.messages.indexWhere((m) => m.id == id);
           if (index != -1) {
             final oldMsg = state.messages[index];
-            // Only update if something meaningful changed (status, content, type)
-            if (oldMsg.status != updatedMsg.status ||
-                oldMsg.type != updatedMsg.type ||
-                oldMsg.isRevoked != updatedMsg.isRevoked ||
-                oldMsg.content != updatedMsg.content ||
-                !mapEquals(oldMsg.reactions, updatedMsg.reactions)) {
+            // Update if ANY field changed (using updated operator ==)
+            if (oldMsg != updatedMsg) {
               final newItems = List<ChatMessage>.from(state.messages);
               newItems[index] = updatedMsg;
               state = state.copyWith(messages: _linkReplies(newItems));
@@ -480,6 +539,7 @@ class ChatNotifier extends _$ChatNotifier {
       'call' => ChatMessageType.call,
       'revoked' => ChatMessageType.revoked,
       'contact' => ChatMessageType.contact,
+      'vanish_toggle' => ChatMessageType.vanish_toggle,
       _ => ChatMessageType.text,
     };
 
@@ -505,10 +565,11 @@ class ChatNotifier extends _$ChatNotifier {
       senderId: row['sender_id'],
       senderName: senderName,
       content:
-          row['content'] ??
-          (type == ChatMessageType.text
-              ? ''
-              : row['media_url']), // Logic adjustment
+          (type == ChatMessageType.image ||
+              type == ChatMessageType.voice ||
+              type == ChatMessageType.file)
+          ? (row['media_url'] as String? ?? row['content'] as String? ?? '')
+          : (row['content'] as String? ?? ''),
       type: type,
       timestamp: DateTime.parse(row['created_at']).toLocal(),
       isMe: isMe,
@@ -521,6 +582,11 @@ class ChatNotifier extends _$ChatNotifier {
       // voice details
       voiceDuration: row['duration_ms'] != null
           ? Duration(milliseconds: row['duration_ms'])
+          : null,
+      isViewOnce: row['is_view_once'] ?? false,
+      isOpened: row['is_opened'] ?? false,
+      openedAt: row['opened_at'] != null
+          ? DateTime.parse(row['opened_at']).toLocal()
           : null,
       isRevoked: row['is_revoked'] == true || type == ChatMessageType.revoked,
       reactions:
@@ -569,6 +635,7 @@ class ChatNotifier extends _$ChatNotifier {
       status: ChatDeliveryStatus.sending,
       repliedTo: replyTo,
       replyToId: replyTo?.id,
+      isViewOnce: state.isVanishMode,
     );
 
     // Update state immediately to show message
@@ -578,6 +645,13 @@ class ChatNotifier extends _$ChatNotifier {
       clearReply: true,
     );
 
+    // AI INTERCEPT
+    if (_chatRoomId == 'heylo_ai') {
+      _playSentSound();
+      _aiRespond(text);
+      return;
+    }
+
     try {
       await _repo.sendText(
         senderId: _myId!,
@@ -585,6 +659,7 @@ class ChatNotifier extends _$ChatNotifier {
         groupId: _isGroup ? _chatRoomId : null,
         text: text,
         replyTo: replyTo,
+        isViewOnce: state.isVanishMode,
       );
       _playSentSound();
     } catch (e) {
@@ -595,6 +670,213 @@ class ChatNotifier extends _$ChatNotifier {
           messages: state.messages.where((m) => m.id != fakeMsg.id).toList(),
         );
       }
+    }
+  }
+
+  Future<void> setVanishMode(String mode) async {
+    if (state.isBlocked || state.isLeftGroup || _myId == null) return;
+
+    final isEnabled = mode != 'off';
+
+    // Don't send duplicate if it's exactly the same mode
+    final lastMsg = state.messages.isNotEmpty ? state.messages.first : null;
+    if (lastMsg != null &&
+        lastMsg.type == ChatMessageType.vanish_toggle &&
+        lastMsg.content == mode) {
+      return;
+    }
+
+    // Optimistic Update - set mode first
+    state = state.copyWith(isVanishMode: isEnabled);
+
+    try {
+      // Send the new toggle message first
+      await _repo.sendVanishToggle(
+        senderId: _myId!,
+        peerId: _isGroup ? null : _chatRoomId,
+        groupId: _isGroup ? _chatRoomId : null,
+        mode: mode,
+      );
+
+      // Handle cleanup after sending
+      if (isEnabled) {
+        // Wait for realtime to deliver the new message
+        await Future.delayed(const Duration(milliseconds: 500));
+
+        // Delete OLD toggle messages (not the one we just sent)
+        final toggleMessages = state.messages
+            .where(
+              (m) =>
+                  m.type == ChatMessageType.vanish_toggle && m.content != mode,
+            )
+            .toList();
+
+        if (toggleMessages.isNotEmpty) {
+          try {
+            for (final msg in toggleMessages) {
+              await _repo.deleteMessage(msg.id);
+            }
+
+            state = state.copyWith(
+              messages: state.messages
+                  .where(
+                    (m) =>
+                        !(m.type == ChatMessageType.vanish_toggle &&
+                            m.content != mode),
+                  )
+                  .toList(),
+            );
+          } catch (e) {
+            debugPrint('Failed to delete old toggle messages: $e');
+          }
+        }
+      } else {
+        // Turning OFF - clean up vanish messages
+        await handleVanishModeExit();
+      }
+    } catch (e) {
+      debugPrint('Vanish toggle error: $e');
+      if (ref.mounted) {
+        // Revert is tricky if we deleted the previous one.
+        // For simplicity, just sync back state boolean.
+        state = state.copyWith(isVanishMode: !isEnabled);
+      }
+    }
+  }
+
+  // Legacy toggle for simple drag interaction
+  Future<void> toggleVanishMode() async {
+    await setVanishMode(state.isVanishMode ? 'off' : 'on');
+  }
+
+  bool _calculateVanishMode(List<ChatMessage> messages) {
+    for (final m in messages) {
+      if (m.type == ChatMessageType.vanish_toggle) {
+        return m.content != 'off';
+      }
+    }
+    return false;
+  }
+
+  Future<void> _aiRespond(String prompt) async {
+    // 1. Show Typing
+    state = state.copyWith(typingUsers: {'heylo_ai': 'Heylo AI'});
+
+    // 2. Get Response
+    final response = await GeminiService().ask(prompt);
+
+    if (!ref.mounted) return;
+
+    // 3. Hide Typing
+    final newTyping = Map<String, String>.from(state.typingUsers);
+    newTyping.remove('heylo_ai');
+
+    // 4. Create Message
+    final aiMsg = ChatMessage(
+      id: 'ai_${DateTime.now().millisecondsSinceEpoch}',
+      chatId: _fullRoomId,
+      senderId: 'heylo_ai',
+      senderName: 'Heylo AI',
+      content: response,
+      type: ChatMessageType.text,
+      timestamp: DateTime.now(),
+      isMe: false,
+      status: ChatDeliveryStatus.seen,
+    );
+
+    state = state.copyWith(
+      messages: [aiMsg, ...state.messages],
+      typingUsers: newTyping,
+    );
+
+    _saveCache();
+  }
+
+  Future<void> sendImageFile(File file, {bool isViewOnce = false}) async {
+    if (state.isBlocked || state.isLeftGroup) return;
+    if (_myId == null) return;
+
+    final replyTo = state.replyingTo;
+
+    // Optimistic Update
+    final fakeId = DateTime.now().toString();
+    final fakeMsg = ChatMessage.outgoingImage(
+      tempId: fakeId,
+      chatId: _chatRoomId,
+      senderId: _myId!,
+      localPath: file.path, // Use local path for sending preview
+      repliedTo: replyTo,
+      isViewOnce: isViewOnce,
+    );
+
+    // Update state immediately
+    state = state.copyWith(
+      messages: [fakeMsg, ...state.messages],
+      replyingTo: null,
+      clearReply: true,
+    );
+
+    try {
+      await _repo.sendImage(
+        senderId: _myId!,
+        peerId: _isGroup ? null : _chatRoomId,
+        groupId: _isGroup ? _chatRoomId : null,
+        chatId: _chatRoomId,
+        file: file,
+        replyTo: replyTo,
+        isViewOnce: isViewOnce,
+      );
+      _playSentSound();
+      // No need to revert unless error, but Stream will eventually replace it with real ID
+    } catch (e) {
+      debugPrint('Send image error: $e');
+      // Revert
+      if (ref.mounted) {
+        state = state.copyWith(
+          messages: state.messages.where((m) => m.id != fakeId).toList(),
+        );
+      }
+    }
+  }
+
+  Future<void> sendFileMessage(File file) async {
+    if (state.isBlocked || state.isLeftGroup) return;
+    if (_myId == null) return;
+
+    final replyTo = state.replyingTo;
+
+    try {
+      await _repo.sendFile(
+        senderId: _myId!,
+        peerId: _isGroup ? null : _chatRoomId,
+        groupId: _isGroup ? _chatRoomId : null,
+        chatId: _chatRoomId,
+        file: file,
+        replyTo: replyTo,
+      );
+      _playSentSound();
+      if (ref.mounted) {
+        state = state.copyWith(replyingTo: null, clearReply: true);
+      }
+    } catch (e) {
+      debugPrint('Send file error: $e');
+    }
+  }
+
+  Future<void> markViewOnceOpened(String messageId) async {
+    try {
+      await _repo.markViewOnceOpened(messageId);
+      // Optimistic update
+      state = state.copyWith(
+        messages: state.messages.map((m) {
+          if (m.id == messageId) {
+            return m.copyWith(isOpened: true);
+          }
+          return m;
+        }).toList(),
+      );
+    } catch (e) {
+      debugPrint('Error marking view once opened: $e');
     }
   }
 
@@ -927,5 +1209,112 @@ class ChatNotifier extends _$ChatNotifier {
     } catch (e) {
       debugPrint('Unblock user error: $e');
     }
+  }
+
+  Future<void> handleVanishModeExit() async {
+    if (_myId == null) return;
+
+    debugPrint(
+      '[ChatNotifier] Handling Vanish Mode Exit: Clearing local history.',
+    );
+
+    // Save current timestamp as "cleared at" for this room
+    // This effectively hides all previous Vanish messages for this user locally
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'vanish_cleared_at_$_fullRoomId',
+        DateTime.now().toIso8601String(),
+      );
+      _vanishClearedAt =
+          DateTime.now(); // Update local variable implies we need it in notifier
+
+      // We also need to clear them from Current State if we are not disposing but just toggling off
+      if (ref.mounted) {
+        state = state.copyWith(messages: _applyVanishRules(state.messages));
+        _saveCache();
+      }
+    } catch (e) {
+      debugPrint('[ChatNotifier] Failed to save vanish clear timestamp: $e');
+    }
+  }
+
+  /// Filters messages based on Vanish Mode rules (Timers, Seen Status, Session)
+  List<ChatMessage> _applyVanishRules(List<ChatMessage> messages) {
+    if (messages.isEmpty) return [];
+
+    // Processing from Oldest to Newest allows us to track the active "Mode" context
+    final reversed = messages.reversed.toList();
+    final result = <ChatMessage>[];
+
+    // Default mode? If we don't know, assuming 'on' (View Once) is safest for isViewOnce=true items.
+    // However, if we start mid-stream, capturing the right mode is hard without full history.
+    // We'll track the latest encountered toggle.
+    String currentMode = 'off';
+    // Optimization: Pre-scan for the *initial* mode if list is partial?
+    // Complex. Let's rely on embedded toggles in the loaded chunk.
+
+    for (final m in reversed) {
+      // 1. Update Mode if Toggle
+      if (m.type == ChatMessageType.vanish_toggle) {
+        currentMode = m.content;
+        result.add(
+          m,
+        ); // Always keep toggles visible (deduplication handled separately)
+        continue;
+      }
+
+      // 2. Normal Message Check
+      if (!m.isViewOnce) {
+        result.add(m);
+        continue;
+      }
+
+      // 3. Vanish Message Logic
+      bool shouldShow = true;
+
+      // Rule: Timer Expiry ('24h', '7d')
+      // If the mode active for this message was a Timer mode (or if message implies it?)
+      // Since messsages don't store their specific timer mode, we rely on `currentMode` context.
+      if (currentMode == '24h') {
+        final age = DateTime.now().difference(m.timestamp);
+        if (age.inHours >= 24) shouldShow = false;
+        // Timer modes usually ignore the "Session Closed" logic
+      } else if (currentMode == '7d') {
+        final age = DateTime.now().difference(m.timestamp);
+        if (age.inDays >= 7) shouldShow = false;
+      } else {
+        // Mode is 'on' (Once Seen) or 'off' (but message isViewOnce=true, assume 'on' logic)
+
+        // Check "Seen" Status based on Sender
+        bool isSeen = false;
+        if (m.isMe) {
+          // If I sent it, it's "seen" if peer read it
+          isSeen = m.seenAt != null; // or m.status == ChatDeliveryStatus.seen
+        } else {
+          // If I received it, it's "seen" if I read it
+          isSeen = m.seenAt != null; // Local seenAt
+        }
+
+        // If NOT seen, Keep it. (Addresses: "A left, B didn't see -> A should still see it")
+        if (!isSeen) {
+          shouldShow = true;
+        } else {
+          // If SEEN, check if Session Checks apply.
+          // Hide if session closed (vanishClearedAt set AFTER message time)
+          // Logic: If I closed the chat (_vanishClearedAt) AFTER the message existed/was seen, it's gone.
+          if (_vanishClearedAt != null &&
+              m.timestamp.isBefore(_vanishClearedAt!)) {
+            shouldShow = false;
+          }
+        }
+      }
+
+      if (shouldShow) {
+        result.add(m);
+      }
+    }
+
+    return result.reversed.toList();
   }
 }

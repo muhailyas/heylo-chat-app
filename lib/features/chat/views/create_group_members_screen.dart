@@ -11,7 +11,12 @@ import '../repositories/group_repo.dart';
 
 class CreateGroupMembersScreen extends ConsumerStatefulWidget {
   final String? existingGroupId;
-  const CreateGroupMembersScreen({super.key, this.existingGroupId});
+  final bool isCommunity;
+  const CreateGroupMembersScreen({
+    super.key,
+    this.existingGroupId,
+    this.isCommunity = false,
+  });
 
   @override
   ConsumerState<CreateGroupMembersScreen> createState() =>
@@ -145,7 +150,10 @@ class _CreateGroupMembersScreenState
                   Navigator.pushNamed(
                     context,
                     RouteGenerator.groupDetails,
-                    arguments: _selectedContacts,
+                    arguments: GroupDetailsArgs(
+                      members: _selectedContacts,
+                      isCommunity: widget.isCommunity,
+                    ),
                   );
                 }
               },

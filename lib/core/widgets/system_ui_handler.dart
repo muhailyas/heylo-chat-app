@@ -18,6 +18,7 @@ class SystemUIHandler extends StatelessWidget {
   final Widget? bottomSheet;
   final bool resizeToAvoidBottomInset;
   final bool extendBody;
+  final bool extendBodyBehindAppBar;
   final FloatingActionButtonLocation? floatingActionButtonLocation;
 
   // System UI colors
@@ -38,6 +39,7 @@ class SystemUIHandler extends StatelessWidget {
     this.bottomSheet,
     this.resizeToAvoidBottomInset = true,
     this.extendBody = false,
+    this.extendBodyBehindAppBar = false,
     this.statusBarColor,
     this.navBarColor,
     this.navBarDividerColor,
@@ -157,6 +159,7 @@ class SystemUIHandler extends StatelessWidget {
         bottomSheet: bottomSheet,
         resizeToAvoidBottomInset: resizeToAvoidBottomInset,
         extendBody: extendBody,
+        extendBodyBehindAppBar: extendBodyBehindAppBar,
       ),
     );
   }

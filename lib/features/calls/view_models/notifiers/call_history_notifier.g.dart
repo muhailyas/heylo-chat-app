@@ -51,7 +51,7 @@ final class CallHistoryNotifierProvider
 }
 
 String _$callHistoryNotifierHash() =>
-    r'602295d29508c90fa736a824f910daae0be7d96a';
+    r'c318b57c1a2f6dfff38ac9d62e8667c8d4a9d61f';
 
 final class CallHistoryNotifierFamily extends $Family
     with

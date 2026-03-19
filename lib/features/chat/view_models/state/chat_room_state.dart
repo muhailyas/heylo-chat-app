@@ -16,6 +16,7 @@ class ChatRoomState {
   final bool isStranger;
   final bool showStrangerOptions;
   final Map<String, String> typingUsers;
+  final bool isVanishMode;
 
   const ChatRoomState({
     this.messages = const [],
@@ -30,10 +31,13 @@ class ChatRoomState {
     this.isStranger = false,
     this.showStrangerOptions = false,
     this.typingUsers = const {},
+    this.isVanishMode = false,
     this.recordingWaveform = const [],
+    this.groupMembers = const [],
   });
 
   final List<double> recordingWaveform;
+  final List<dynamic> groupMembers;
 
   ChatRoomState copyWith({
     List<ChatMessage>? messages,
@@ -48,7 +52,9 @@ class ChatRoomState {
     bool? isStranger,
     bool? showStrangerOptions,
     Map<String, String>? typingUsers,
+    bool? isVanishMode,
     List<double>? recordingWaveform,
+    List<dynamic>? groupMembers,
     bool clearReply = false,
   }) => ChatRoomState(
     messages: messages ?? this.messages,
@@ -63,6 +69,8 @@ class ChatRoomState {
     isStranger: isStranger ?? this.isStranger,
     showStrangerOptions: showStrangerOptions ?? this.showStrangerOptions,
     typingUsers: typingUsers ?? this.typingUsers,
+    isVanishMode: isVanishMode ?? this.isVanishMode,
     recordingWaveform: recordingWaveform ?? this.recordingWaveform,
+    groupMembers: groupMembers ?? this.groupMembers,
   );
 }

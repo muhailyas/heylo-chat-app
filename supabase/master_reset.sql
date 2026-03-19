@@ -11,6 +11,7 @@ DROP TABLE IF EXISTS public.messages CASCADE;
 DROP TABLE IF EXISTS public.call_records CASCADE;
 DROP TABLE IF EXISTS public.blocked_users CASCADE;
 DROP TABLE IF EXISTS public.users CASCADE;
+DROP TABLE IF EXISTS public.otp_requests CASCADE;
 
 --------------------------------------------------------------------------------
 -- 2. CREATE CORE TABLES
@@ -87,6 +88,15 @@ CREATE TABLE public.blocked_users (
     UNIQUE(blocker_id, blocked_id)
 );
 
+-- OTP Requests (for Custom Auth)
+CREATE TABLE public.otp_requests (
+    phone text PRIMARY KEY,
+    otp_hash text NOT NULL,
+    attempts int DEFAULT 0,
+    expires_at timestamp with time zone NOT NULL,
+    created_at timestamp with time zone DEFAULT now()
+);
+
 --------------------------------------------------------------------------------
 -- 3. STORAGE SETUP (Buckets)
 --------------------------------------------------------------------------------
@@ -129,6 +139,7 @@ ALTER TABLE public.groups DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.group_members DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.call_records DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.blocked_users DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.otp_requests DISABLE ROW LEVEL SECURITY;
 
 -- Grant permissions to ANON and AUTHENTICATED roles
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon;

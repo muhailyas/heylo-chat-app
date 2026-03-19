@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 
+import 'package:audio_session/audio_session.dart';
 import '../../features/calls/models/call_record.dart';
 
 class ZegoCallService {
@@ -54,6 +54,20 @@ class ZegoCallService {
       return;
     }
 
+    if (Platform.isIOS) {
+      final session = await AudioSession.instance;
+      await session.configure(AudioSessionConfiguration(
+        avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
+        avAudioSessionCategoryOptions:
+            AVAudioSessionCategoryOptions.allowBluetooth |
+                AVAudioSessionCategoryOptions.defaultToSpeaker |
+                AVAudioSessionCategoryOptions.mixWithOthers,
+        avAudioSessionMode: AVAudioSessionMode.videoChat,
+        avAudioSessionRouteSharingPolicy:
+            AVAudioSessionRouteSharingPolicy.defaultPolicy,
+      ));
+    }
+
     debugPrint('[ZegoCallService] Initializing for user: $userID ($userName)');
     _currentUserId = userID;
     _onLogCall = onLogCall;
@@ -63,15 +77,9 @@ class ZegoCallService {
 
     ZegoUIKitPrebuiltCallInvitationService().setNavigatorKey(navigatorKey);
 
-    // Request necessary permissions for calling
-    Future.microtask(() async {
-      await [
-        Permission.camera,
-        Permission.microphone,
-        Permission.notification,
-        if (Platform.isAndroid) Permission.systemAlertWindow,
-      ].request();
-    });
+    // We no longer request all permissions here to avoid annoying the user at login.
+    // Permissions like Camera and Microphone will be requested by Zego when a call starts,
+    // and Notification permission is requested separately when setting up push tokens.
 
     try {
       await ZegoUIKitPrebuiltCallInvitationService().init(
@@ -374,21 +382,37 @@ class ZegoCallService {
 
   Future<void> _registerPushToken() async {
     try {
-      final notificationSettings = await FirebaseMessaging.instance
-          .requestPermission(alert: true, badge: true, sound: true);
+      // Check current settings first
+      final settings = await FirebaseMessaging.instance
+          .getNotificationSettings();
 
-      if (notificationSettings.authorizationStatus ==
-          AuthorizationStatus.authorized) {
-        String? token;
-        if (Platform.isAndroid) {
-          token = await FirebaseMessaging.instance.getToken();
-        } else if (Platform.isIOS) {
-          token = await FirebaseMessaging.instance.getAPNSToken();
-        }
+      if (settings.authorizationStatus == AuthorizationStatus.notDetermined) {
+        // Only request if not yet asked (e.g. first time app is used after login)
+        final notificationSettings = await FirebaseMessaging.instance
+            .requestPermission(alert: true, badge: true, sound: true);
 
-        if (token != null) {
-          debugPrint('[ZegoCallService] Push Token: $token');
+        if (notificationSettings.authorizationStatus !=
+                AuthorizationStatus.authorized &&
+            notificationSettings.authorizationStatus !=
+                AuthorizationStatus.provisional) {
+          debugPrint('[ZegoCallService] Notification permission not granted');
+          return;
         }
+      } else if (settings.authorizationStatus == AuthorizationStatus.denied) {
+        debugPrint('[ZegoCallService] Notification permission denied');
+        return;
+      }
+
+      // If authorized, provisional, or already allowed, get token
+      String? token;
+      if (Platform.isAndroid) {
+        token = await FirebaseMessaging.instance.getToken();
+      } else if (Platform.isIOS) {
+        token = await FirebaseMessaging.instance.getAPNSToken();
+      }
+
+      if (token != null) {
+        debugPrint('[ZegoCallService] Push Token: $token');
       }
     } catch (e) {
       debugPrint('[ZegoCallService] Error getting push token: $e');

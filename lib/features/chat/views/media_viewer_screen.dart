@@ -8,10 +8,12 @@ class MediaViewerScreen extends StatefulWidget {
     super.key,
     required this.url,
     required this.isImage,
+    this.id,
   });
 
   final String url;
   final bool isImage;
+  final String? id;
 
   @override
   State<MediaViewerScreen> createState() => _MediaViewerScreenState();
@@ -54,15 +56,32 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               minScale: 0.5,
               maxScale: 4.0,
               child: Center(
-                child: Image.network(
-                  widget.url,
-                  loadingBuilder: (context, child, progress) {
-                    if (progress == null) return child;
-                    return const Center(
-                      child: CircularProgressIndicator(color: Colors.white),
-                    );
-                  },
-                ),
+                child: widget.id != null
+                    ? Hero(
+                        tag: 'msg_media_${widget.id}',
+                        child: Image.network(
+                          widget.url,
+                          loadingBuilder: (context, child, progress) {
+                            if (progress == null) return child;
+                            return const Center(
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                              ),
+                            );
+                          },
+                        ),
+                      )
+                    : Image.network(
+                        widget.url,
+                        loadingBuilder: (context, child, progress) {
+                          if (progress == null) return child;
+                          return const Center(
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                            ),
+                          );
+                        },
+                      ),
               ),
             )
           : Stack(

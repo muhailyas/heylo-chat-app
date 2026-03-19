@@ -1,171 +1,184 @@
 import 'package:flutter/material.dart';
+import 'package:shimmer/shimmer.dart';
 
-/// Shimmer loading effect for the home page chat list
-class ChatListShimmer extends StatefulWidget {
-  const ChatListShimmer({super.key});
+class ChatListShimmer extends StatelessWidget {
+  final bool showStories;
 
-  @override
-  State<ChatListShimmer> createState() => _ChatListShimmerState();
-}
-
-class _ChatListShimmerState extends State<ChatListShimmer>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _animation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat();
-
-    _animation = Tween<double>(
-      begin: -2,
-      end: 2,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(
-        8,
-        (index) => Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: AnimatedBuilder(
-            animation: _animation,
-            builder: (context, child) {
-              return _ChatTileShimmer(gradientOffset: _animation.value);
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ChatTileShimmer extends StatelessWidget {
-  final double gradientOffset;
-
-  const _ChatTileShimmer({required this.gradientOffset});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .03),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: .06)),
-      ),
-      child: Row(
-        children: [
-          // Avatar shimmer
-          _ShimmerBox(
-            width: 40,
-            height: 40,
-            borderRadius: BorderRadius.circular(20),
-            gradientOffset: gradientOffset,
-          ),
-          const SizedBox(width: 16),
-
-          // Name and message shimmer
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _ShimmerBox(
-                  height: 14,
-                  width: double.infinity,
-                  borderRadius: BorderRadius.circular(6),
-                  gradientOffset: gradientOffset,
-                ),
-                const SizedBox(height: 8),
-                _ShimmerBox(
-                  height: 12,
-                  width: 180,
-                  borderRadius: BorderRadius.circular(6),
-                  gradientOffset: gradientOffset,
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(width: 16),
-
-          // Time / Unread
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              _ShimmerBox(
-                height: 11,
-                width: 40,
-                borderRadius: BorderRadius.circular(6),
-                gradientOffset: gradientOffset,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ShimmerBox extends StatelessWidget {
-  final double width;
-  final double height;
-  final BorderRadius borderRadius;
-  final double gradientOffset;
-
-  const _ShimmerBox({
-    required this.width,
-    required this.height,
-    required this.borderRadius,
-    required this.gradientOffset,
-  });
+  const ChatListShimmer({super.key, this.showStories = true});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final baseColor = isDark ? Colors.white : Colors.black;
+    final baseColor = isDark
+        ? Colors.white.withOpacity(0.05)
+        : Colors.grey.withOpacity(0.1);
+    final highlightColor = isDark
+        ? Colors.white.withOpacity(0.1)
+        : Colors.grey.withOpacity(0.3);
 
-    return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        borderRadius: borderRadius,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          stops: const [0.1, 0.5, 0.9],
-          colors: [
-            baseColor.withValues(alpha: 0.05),
-            baseColor.withValues(alpha: 0.12),
-            baseColor.withValues(alpha: 0.05),
+    return Shimmer.fromColors(
+      baseColor: baseColor,
+      highlightColor: highlightColor,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Stories Shimmer
+            if (showStories) ...[
+              const SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    _StoryCircleShimmer(),
+                    _StoryCircleShimmer(),
+                    _StoryCircleShimmer(),
+                    _StoryCircleShimmer(),
+                    _StoryCircleShimmer(),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+            Column(
+              children: List.generate(
+                8,
+                (index) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.white.withOpacity(0.05)),
+                    ),
+                    child: Row(
+                      children: [
+                        // Avatar
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        // Content
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                height: 14,
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Container(
+                                height: 12,
+                                width: 150,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        // Time
+                        Container(
+                          height: 10,
+                          width: 30,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
-          transform: _GradientTranslation(gradientOffset),
         ),
       ),
     );
   }
 }
 
-class _GradientTranslation extends GradientTransform {
-  final double offset;
-
-  const _GradientTranslation(this.offset);
+class StoryShimmerRow extends StatelessWidget {
+  const StoryShimmerRow({super.key});
 
   @override
-  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) {
-    return Matrix4.translationValues(bounds.width * offset, 0, 0);
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final baseColor = isDark
+        ? Colors.white.withOpacity(0.05)
+        : Colors.grey.withOpacity(0.1);
+    final highlightColor = isDark
+        ? Colors.white.withOpacity(0.1)
+        : Colors.grey.withOpacity(0.3);
+
+    return Shimmer.fromColors(
+      baseColor: baseColor,
+      highlightColor: highlightColor,
+      child: const SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Row(
+          children: [
+            _StoryCircleShimmer(),
+            _StoryCircleShimmer(),
+            _StoryCircleShimmer(),
+            _StoryCircleShimmer(),
+            _StoryCircleShimmer(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StoryCircleShimmer extends StatelessWidget {
+  const _StoryCircleShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 16),
+      child: Column(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            width: 40,
+            height: 10,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

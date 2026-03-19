@@ -1,0 +1,411 @@
+Analyzing heylo...                                              
+
+   info • Don't invoke 'print' in production code • lib/core/services/zego_call_service.dart:422:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/core/services/zego_call_service.dart:426:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/core/services/zego_im_service.dart:89:11 • avoid_print
+   info • Don't invoke 'print' in production code • lib/core/services/zego_im_service.dart:175:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/core/services/zego_im_service.dart:190:11 • avoid_print
+   info • Don't invoke 'print' in production code • lib/core/services/zego_im_service.dart:193:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/core/services/zego_im_service.dart:195:7 • avoid_print
+   info • The imported package 'uuid' isn't a dependency of the importing package • lib/core/session/session_store.dart:2:8 • depend_on_referenced_packages
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/core/widgets/avatar_image.dart:44:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/core/widgets/avatar_image.dart:91:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/core/widgets/common_switch_state.dart:228:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/core/widgets/empty_chat_state.dart:21:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/core/widgets/empty_chat_state.dart:24:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/core/widgets/empty_chat_state.dart:31:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/core/widgets/empty_chat_state.dart:75:58 • deprecated_member_use
+   info • Don't invoke 'print' in production code • lib/debug_db.dart:34:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/debug_db.dart:70:7 • avoid_print
+   info • 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion • lib/features/appearance/view_models/theme_notifier.dart:45:56 • deprecated_member_use
+   info • 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion • lib/features/appearance/view_models/theme_notifier.dart:46:65 • deprecated_member_use
+   info • 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion • lib/features/appearance/view_models/theme_notifier.dart:47:53 • deprecated_member_use
+   info • 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion • lib/features/appearance/view_models/theme_notifier.dart:48:67 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:77:57 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:80:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:92:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:119:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:135:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:155:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:179:56 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:203:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:250:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:263:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:272:47 • deprecated_member_use
+   info • 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion • lib/features/appearance/views/appearance_screen.dart:302:34 • deprecated_member_use
+   info • 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion • lib/features/appearance/views/appearance_screen.dart:302:57 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:321:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:359:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:370:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:388:57 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/appearance/views/appearance_screen.dart:391:42 • deprecated_member_use
+   info • The imported package 'crypto' isn't a dependency of the importing package • lib/features/auth/repositories/auth_repo.dart:115:8 • depend_on_referenced_packages
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:69:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:71:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:80:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:94:13 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:103:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:183:15 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:205:17 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:218:15 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:225:9 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:227:9 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:296:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:299:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:321:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:337:13 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:359:15 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:372:13 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:377:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:379:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:387:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:408:9 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/auth/view_model/notifiers/auth_notifier.dart:441:7 • avoid_print
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/mobile_auth_screen.dart:303:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/mobile_auth_screen.dart:332:56 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/mobile_auth_screen.dart:429:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/mobile_auth_screen.dart:435:59 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/mobile_auth_screen.dart:468:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/mobile_auth_screen.dart:517:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/mobile_auth_screen.dart:554:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/mobile_auth_screen.dart:555:27 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/mobile_auth_screen.dart:575:64 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/otp_screen.dart:99:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/otp_screen.dart:102:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/otp_screen.dart:116:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/otp_screen.dart:123:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/otp_screen.dart:151:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/otp_screen.dart:157:59 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/otp_screen.dart:187:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/otp_screen.dart:211:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/otp_screen.dart:240:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/profile_setup_screen.dart:108:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/profile_setup_screen.dart:114:59 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/profile_setup_screen.dart:147:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/profile_setup_screen.dart:164:64 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/profile_setup_screen.dart:172:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/profile_setup_screen.dart:247:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/profile_setup_screen.dart:255:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/views/profile_setup_screen.dart:266:64 • deprecated_member_use
+   info • Don't invoke 'print' in production code • lib/features/calls/repositories/call_history_repo.dart:26:7 • avoid_print
+   info • Statements in an if should be enclosed in a block • lib/features/calls/repositories/call_history_repo.dart:42:9 • curly_braces_in_flow_control_structures
+   info • Don't invoke 'print' in production code • lib/features/calls/repositories/call_history_repo.dart:49:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/calls/repositories/call_history_repo.dart:65:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/calls/repositories/call_history_repo.dart:82:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/chat/repositories/group_repo.dart:13:5 • avoid_print
+   info • Statements in an if should be enclosed in a block • lib/features/chat/repositories/group_repo.dart:24:7 • curly_braces_in_flow_control_structures
+   info • Don't invoke 'print' in production code • lib/features/chat/repositories/group_repo.dart:47:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/chat/view_models/notifiers/chat_notifier.dart:740:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/chat/view_models/notifiers/chat_notifier.dart:809:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/chat/view_models/notifiers/chat_notifier.dart:995:7 • avoid_print
+   info • Statements in a for should be enclosed in a block • lib/features/chat/view_models/notifiers/global_typing_notifier.dart:21:39 • curly_braces_in_flow_control_structures
+   info • Don't invoke 'print' in production code • lib/features/chat/view_models/notifiers/user_presence_notifier.dart:105:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/chat/view_models/notifiers/user_presence_notifier.dart:112:11 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/chat/view_models/notifiers/user_presence_notifier.dart:116:11 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/chat/view_models/notifiers/user_presence_notifier.dart:120:11 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/chat/view_models/notifiers/user_presence_notifier.dart:124:11 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/chat/view_models/notifiers/user_presence_notifier.dart:159:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/chat/view_models/notifiers/user_presence_notifier.dart:163:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/chat/view_models/notifiers/user_presence_notifier.dart:181:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/chat/view_models/notifiers/user_presence_notifier.dart:224:5 • avoid_print
+   info • The imported package 'zego_uikit' isn't a dependency of the importing package • lib/features/chat/views/chat_room_screen.dart:21:8 • depend_on_referenced_packages
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:763:61 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:992:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1157:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1268:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1394:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1398:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1416:59 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1430:61 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1434:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1456:57 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1463:59 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1561:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1562:63 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1671:61 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1674:61 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1788:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1798:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1808:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1831:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1912:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:1981:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2079:31 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2130:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2173:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2225:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2307:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2310:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2342:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2345:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2373:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2376:61 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2415:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2419:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2433:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2446:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2449:57 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2461:32 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2462:59 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2481:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2673:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2675:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2735:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2738:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2757:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2853:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2868:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2909:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:2970:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3025:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3153:27 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3186:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3189:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3195:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3254:28 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3263:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3280:26 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3281:25 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3283:26 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3284:25 • deprecated_member_use
+warning • A value for optional parameter 'key' isn't ever given • lib/features/chat/views/chat_room_screen.dart:3411:11 • unused_element_parameter
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3457:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3462:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3516:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/chat_room_screen.dart:3624:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/create_group_members_screen.dart:121:64 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/create_group_members_screen.dart:162:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/create_group_members_screen.dart:181:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/create_group_members_screen.dart:187:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/create_group_members_screen.dart:192:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/create_group_members_screen.dart:282:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/create_group_members_screen.dart:367:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/group_details_screen.dart:132:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/group_details_screen.dart:153:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/group_details_screen.dart:176:61 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/group_details_screen.dart:194:59 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/group_details_screen.dart:224:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/group_details_screen.dart:243:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/group_details_screen.dart:261:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/group_details_screen.dart:273:61 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/group_details_screen.dart:307:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/group_details_screen.dart:338:57 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/media_preview_screen.dart:103:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/media_preview_screen.dart:114:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/media_preview_screen.dart:155:59 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/message_info_screen.dart:114:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/message_info_screen.dart:141:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/message_info_screen.dart:149:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/message_info_screen.dart:156:63 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/message_info_screen.dart:159:57 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/chat/views/message_info_screen.dart:169:33 • deprecated_member_use
+   info • Don't invoke 'print' in production code • lib/features/home/view_models/notifiers/conversation_notifier.dart:223:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/home/view_models/notifiers/conversation_notifier.dart:245:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/home/view_models/notifiers/new_chat_notifier.dart:66:13 • avoid_print
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/home_screen.dart:87:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/home_screen.dart:119:68 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/home_screen.dart:143:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/home_screen.dart:211:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/home_screen.dart:219:55 • deprecated_member_use
+   info • Don't invoke 'print' in production code • lib/features/home/views/new_chat_screen.dart:94:29 • avoid_print
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/new_chat_screen.dart:148:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/new_chat_screen.dart:151:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/new_chat_screen.dart:197:56 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/new_chat_screen.dart:200:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/new_chat_screen.dart:208:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/new_chat_screen.dart:221:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/new_chat_screen.dart:250:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/new_chat_screen.dart:277:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/new_chat_screen.dart:331:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/chats_tab.dart:152:48 • deprecated_member_use
+warning • Dead code • lib/features/home/views/tabs/chats_tab.dart:240:61 • dead_code
+warning • The left operand can't be null, so the right operand is never executed • lib/features/home/views/tabs/chats_tab.dart:240:64 • dead_null_aware_expression
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/explore_tab.dart:115:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/profile_tab.dart:37:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/profile_tab.dart:49:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/profile_tab.dart:183:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/profile_tab.dart:210:24 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/profile_tab.dart:218:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/profile_tab.dart:225:40 • deprecated_member_use
+   info • Unnecessary use of multiple underscores • lib/features/home/views/tabs/profile_tab.dart:227:43 • unnecessary_underscores
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/profile_tab.dart:266:56 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/profile_tab.dart:278:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/profile_tab.dart:312:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/profile_tab.dart:318:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/profile_tab.dart:336:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/tabs/profile_tab.dart:346:28 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/bottom_nav_bar.dart:25:49 • deprecated_member_use
+   info • The imported package 'zego_uikit' isn't a dependency of the importing package • lib/features/home/views/widgets/calls_tile.dart:3:8 • depend_on_referenced_packages
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/calls_tile.dart:57:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/calls_tile.dart:97:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/calls_tile.dart:114:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/chat_tile.dart:109:64 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/chat_tile.dart:136:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/chat_tile.dart:153:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/chat_tile.dart:163:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/chat_tile.dart:177:64 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/contact_shimmer.dart:43:31 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/contact_shimmer.dart:62:31 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/contact_shimmer.dart:84:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/contact_shimmer.dart:96:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/contact_shimmer.dart:105:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/empty_state_widget.dart:39:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/empty_state_widget.dart:44:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/empty_state_widget.dart:62:63 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/empty_state_widget.dart:68:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/empty_state_widget.dart:73:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/empty_state_widget.dart:109:64 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/empty_state_widget.dart:124:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/empty_state_widget.dart:132:61 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/explore_tile.dart:35:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/explore_tile.dart:57:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/explore_tile.dart:68:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/header_bar.dart:33:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/nav_item.dart:23:57 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/nav_item.dart:35:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/search_bar.dart:14:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/search_bar.dart:23:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/home/views/widgets/search_bar.dart:30:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/views/onboarding_screen.dart:204:43 • deprecated_member_use
+   info • Unnecessary use of multiple underscores • lib/features/onboarding/views/onboarding_screen.dart:261:22 • unnecessary_underscores
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/views/onboarding_screen.dart:272:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/views/onboarding_screen.dart:312:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/widgets/galaxy_dots.dart:60:56 • deprecated_member_use
+   info • Unnecessary use of multiple underscores • lib/features/onboarding/widgets/galaxy_dots.dart:82:26 • unnecessary_underscores
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/widgets/holo_grid_motion.dart:157:29 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/widgets/holo_grid_motion.dart:172:26 • deprecated_member_use
+   info • Unnecessary use of multiple underscores • lib/features/onboarding/widgets/loaders.dart:22:22 • unnecessary_underscores
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/widgets/loaders.dart:38:56 • deprecated_member_use
+   info • Unnecessary use of multiple underscores • lib/features/onboarding/widgets/loaders.dart:67:22 • unnecessary_underscores
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/widgets/loaders.dart:94:32 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/widgets/loaders.dart:105:37 • deprecated_member_use
+   info • Unnecessary use of multiple underscores • lib/features/onboarding/widgets/loaders.dart:127:22 • unnecessary_underscores
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/widgets/loaders.dart:151:34 • deprecated_member_use
+   info • Unnecessary use of multiple underscores • lib/features/onboarding/widgets/loaders.dart:175:22 • unnecessary_underscores
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/widgets/loaders.dart:196:51 • deprecated_member_use
+   info • Unnecessary use of multiple underscores • lib/features/onboarding/widgets/primary_galaxy_button.dart:120:26 • unnecessary_underscores
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/widgets/primary_galaxy_button.dart:137:56 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/widgets/primary_galaxy_button.dart:143:63 • deprecated_member_use
+   info • Don't invoke 'print' in production code • lib/features/profile/view_models/notifiers/profile_notifier.dart:28:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/profile/view_models/notifiers/profile_notifier.dart:57:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/profile/view_models/notifiers/profile_notifier.dart:74:7 • avoid_print
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/blocked_users_screen.dart:162:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/blocked_users_screen.dart:168:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/blocked_users_screen.dart:190:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/blocked_users_screen.dart:219:60 • deprecated_member_use
+   info • Unnecessary use of multiple underscores • lib/features/profile/views/edit_account_screen.dart:121:49 • unnecessary_underscores
+   info • Unnecessary use of multiple underscores • lib/features/profile/views/edit_account_screen.dart:121:53 • unnecessary_underscores
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/edit_account_screen.dart:142:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/edit_account_screen.dart:221:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/edit_account_screen.dart:248:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/edit_account_screen.dart:260:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/edit_account_screen.dart:267:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/edit_account_screen.dart:274:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/edit_group_screen.dart:185:63 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/edit_group_screen.dart:218:57 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/edit_group_screen.dart:246:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/help_center_screen.dart:79:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/help_center_screen.dart:87:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/help_center_screen.dart:103:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/help_center_screen.dart:146:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/help_center_screen.dart:243:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/help_center_screen.dart:250:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/help_center_screen.dart:267:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/help_center_screen.dart:327:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/help_center_screen.dart:347:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/invite_friend_screen.dart:56:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/linked_devices_screen.dart:103:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/linked_devices_screen.dart:117:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/linked_devices_screen.dart:136:66 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/linked_devices_screen.dart:194:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/linked_devices_screen.dart:202:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/linked_devices_screen.dart:207:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/linked_devices_screen.dart:223:59 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/linked_devices_screen.dart:251:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/linked_devices_screen.dart:260:64 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/media_links_docs_screen.dart:108:33 • deprecated_member_use
+   info • Unnecessary use of multiple underscores • lib/features/profile/views/media_links_docs_screen.dart:147:29 • unnecessary_underscores
+   info • Unnecessary use of multiple underscores • lib/features/profile/views/media_links_docs_screen.dart:147:33 • unnecessary_underscores
+   info • Unnecessary use of multiple underscores • lib/features/profile/views/media_links_docs_screen.dart:167:29 • unnecessary_underscores
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/media_links_docs_screen.dart:180:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/media_links_docs_screen.dart:192:44 • deprecated_member_use
+   info • Unnecessary use of multiple underscores • lib/features/profile/views/media_links_docs_screen.dart:232:29 • unnecessary_underscores
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/media_links_docs_screen.dart:247:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/media_links_docs_screen.dart:258:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/media_links_docs_screen.dart:295:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/notifications_screen.dart:122:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/notifications_screen.dart:146:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/privacy_screens.dart:148:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/privacy_screens.dart:156:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/privacy_screens.dart:177:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/privacy_screens.dart:187:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/privacy_screens.dart:208:60 • deprecated_member_use
+warning • The value of the local variable 'selected' isn't used • lib/features/profile/views/privacy_screens.dart:288:11 • unused_local_variable
+   info • 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre • lib/features/profile/views/privacy_screens.dart:296:9 • deprecated_member_use
+   info • 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre • lib/features/profile/views/privacy_screens.dart:297:9 • deprecated_member_use
+   info • The imported package 'zego_uikit' isn't a dependency of the importing package • lib/features/profile/views/profile_details_screen.dart:13:8 • depend_on_referenced_packages
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:240:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:241:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:242:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:337:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:458:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:468:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:495:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:501:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:506:43 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/profile/views/profile_details_screen.dart:606:31 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/profile/views/profile_details_screen.dart:608:19 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:657:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:712:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:808:60 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/features/profile/views/profile_details_screen.dart:833:22 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:880:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:884:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1092:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1093:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1125:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1175:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1185:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1217:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1247:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1319:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1356:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1370:64 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1392:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1436:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1446:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1471:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/profile_details_screen.dart:1484:43 • deprecated_member_use
+   info • Unnecessary use of multiple underscores • lib/features/profile/views/profile_details_screen.dart:1498:26 • unnecessary_underscores
+   info • Unnecessary use of multiple underscores • lib/features/profile/views/profile_details_screen.dart:1498:30 • unnecessary_underscores
+   info • Unnecessary use of multiple underscores • lib/features/profile/views/profile_details_screen.dart:1501:44 • unnecessary_underscores
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/security_checkup_screen.dart:41:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/security_checkup_screen.dart:43:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/security_checkup_screen.dart:67:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/security_checkup_screen.dart:151:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/security_checkup_screen.dart:159:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/security_checkup_screen.dart:180:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/profile/views/security_checkup_screen.dart:203:62 • deprecated_member_use
+   info • Don't invoke 'print' in production code • lib/features/splash/view_model/notifiers/splash_notifier.dart:21:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/splash/view_model/notifiers/splash_notifier.dart:23:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/splash/view_model/notifiers/splash_notifier.dart:31:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/splash/view_model/notifiers/splash_notifier.dart:39:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/splash/view_model/notifiers/splash_notifier.dart:41:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/stories/repositories/story_repo.dart:50:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/stories/repositories/story_repo.dart:67:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/stories/repositories/story_repo.dart:76:9 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/stories/repositories/story_repo.dart:80:9 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/stories/repositories/story_repo.dart:94:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/stories/repositories/story_repo.dart:97:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/features/stories/repositories/story_repo.dart:99:7 • avoid_print
+   info • 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion • lib/features/stories/views/create_story_screen.dart:215:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/stories/views/create_story_screen.dart:333:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/stories/views/story_view_screen.dart:153:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/stories/views/story_view_screen.dart:196:65 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/stories/views/story_view_screen.dart:237:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/stories/views/widgets/story_circle.dart:48:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/main.dart:115:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/main.dart:117:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/main.dart:161:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/main.dart:163:40 • deprecated_member_use
+

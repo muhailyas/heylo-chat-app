@@ -22,6 +22,8 @@ class MessageInfoScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    final onSurface = theme.colorScheme.onSurface;
+
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -33,7 +35,7 @@ class MessageInfoScreen extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.close_rounded, color: theme.colorScheme.onSurface),
+          icon: Icon(Icons.close_rounded, color: onSurface),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -45,32 +47,64 @@ class MessageInfoScreen extends ConsumerWidget {
           // Simplified Message Preview
           Align(
             alignment: Alignment.centerRight,
-            child: Hero(
-              tag: message.id,
-              child: Container(
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width * 0.75,
-                ),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: message.isMe
-                      ? theme.primaryColor
-                      : (isDark ? Colors.grey[900] : Colors.grey[200]),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: _MessageContent(
-                  message: message,
-                  color: message.isMe
-                      ? Colors.white
-                      : theme.colorScheme.onSurface,
-                ),
-              ),
+            child: Builder(
+              builder: (context) {
+                final bool isStaticMedia = (message.type ==
+                            ChatMessageType.image &&
+                        !message.isViewOnce) ||
+                    (message.type == ChatMessageType.file &&
+                        ['jpg', 'jpeg', 'png', 'gif', 'webp'].contains(
+                          message.content
+                              .split('|')
+                              .first
+                              .split('.')
+                              .last
+                              .toLowerCase(),
+                        ));
+
+                final previewContainer = Container(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.75,
+                  ),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: message.isMe
+                        ? theme.primaryColor
+                        : (isDark ? Colors.grey[900] : Colors.grey[200]),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: _MessageContent(
+                    message: message,
+                    color: message.isMe ? Colors.white : onSurface,
+                  ),
+                );
+
+                if (isStaticMedia) {
+                  return previewContainer;
+                }
+                return Hero(
+                  tag: 'msg_bubble_${message.id}',
+                  child: previewContainer,
+                );
+              },
             ),
           ),
 
           const SizedBox(height: 48),
 
           // Clean Status List
+          if (message.isViewOnce) ...[
+            _buildInfoRow(
+              context,
+              icon: Icons.check_circle_outline_rounded,
+              title: 'Opened',
+              time: message.openedAt,
+              color: Colors.green,
+              isActive: message.isOpened,
+              onSurface: onSurface,
+            ),
+            _buildDivider(theme),
+          ],
           _buildInfoRow(
             context,
             icon: Icons.done_all_rounded,
@@ -78,6 +112,7 @@ class MessageInfoScreen extends ConsumerWidget {
             time: message.seenAt,
             color: Colors.blueAccent,
             isActive: message.status == ChatDeliveryStatus.seen,
+            onSurface: onSurface,
           ),
           _buildDivider(theme),
           _buildInfoRow(
@@ -87,12 +122,11 @@ class MessageInfoScreen extends ConsumerWidget {
             time:
                 message.deliveredAt ??
                 (message.status != ChatDeliveryStatus.sending
-                    ? message.timestamp
+                    ? (message.timestamp)
                     : null),
-            color: theme.colorScheme.onSurface,
-            isActive:
-                message.status == ChatDeliveryStatus.delivered ||
-                message.status == ChatDeliveryStatus.seen,
+            color: Colors.blueAccent,
+            isActive: message.status != ChatDeliveryStatus.sending,
+            onSurface: onSurface,
           ),
           _buildDivider(theme),
           _buildInfoRow(
@@ -102,6 +136,7 @@ class MessageInfoScreen extends ConsumerWidget {
             time: message.timestamp,
             color: theme.colorScheme.onSurface,
             isActive: true,
+            onSurface: onSurface,
           ),
 
           const SizedBox(height: 60),
@@ -129,8 +164,8 @@ class MessageInfoScreen extends ConsumerWidget {
     required DateTime? time,
     required Color color,
     required bool isActive,
+    required Color onSurface,
   }) {
-    final onSurface = Theme.of(context).colorScheme.onSurface;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 14),
       child: Row(
@@ -208,17 +243,58 @@ class _MessageContent extends ConsumerWidget {
           ],
         );
       case ChatMessageType.image:
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Image.network(message.content, fit: BoxFit.cover),
+        if (message.isViewOnce) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.looks_one_rounded, color: color),
+              const SizedBox(width: 8),
+              Text(
+                'View Once Photo',
+                style: TextStyle(color: color, fontWeight: FontWeight.w500),
+              ),
+            ],
+          );
+        }
+        return Hero(
+          tag: 'msg_media_${message.id}',
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.network(message.content, fit: BoxFit.cover),
+          ),
         );
       case ChatMessageType.file:
+        final parts = message.content.split('|');
+        final name = parts.length == 2 ? parts[0] : parts[0].split('/').last;
+        final url = parts.last;
+        final isImageFile = [
+          'jpg',
+          'jpeg',
+          'png',
+          'gif',
+          'webp',
+        ].contains(name.split('.').last.toLowerCase());
+
+        if (isImageFile) {
+          return Hero(
+            tag: 'msg_media_${message.id}',
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.network(
+                url,
+                width: 120,
+                height: 120,
+                fit: BoxFit.cover,
+              ),
+            ),
+          );
+        }
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.insert_drive_file_rounded, color: color),
             const SizedBox(width: 8),
-            const Text('Document', style: TextStyle(color: Colors.white)),
+            Text('Document', style: TextStyle(color: color)),
           ],
         );
       default:

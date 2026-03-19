@@ -2,7 +2,16 @@ import 'package:flutter/foundation.dart';
 
 enum ChatDeliveryStatus { sending, sent, delivered, seen, failed }
 
-enum ChatMessageType { text, image, voice, file, revoked, contact, call }
+enum ChatMessageType {
+  text,
+  image,
+  voice,
+  file,
+  revoked,
+  contact,
+  call,
+  vanish_toggle,
+}
 
 @immutable
 class ChatMessage {
@@ -34,6 +43,11 @@ class ChatMessage {
   // Reactions: mapping of emoji to list of user IDs who reacted
   final Map<String, List<String>> reactions;
 
+  // View Once
+  final bool isViewOnce;
+  final bool isOpened;
+  final DateTime? openedAt;
+
   const ChatMessage({
     required this.id,
     required this.chatId,
@@ -52,6 +66,9 @@ class ChatMessage {
     this.voiceDuration,
     this.waveform,
     this.reactions = const {},
+    this.isViewOnce = false,
+    this.isOpened = false,
+    this.openedAt,
   });
 
   // ───────────── Outgoing ─────────────
@@ -80,6 +97,7 @@ class ChatMessage {
     required String senderId,
     required String localPath,
     ChatMessage? repliedTo,
+    bool isViewOnce = false,
   }) => ChatMessage(
     id: tempId,
     chatId: chatId,
@@ -90,6 +108,7 @@ class ChatMessage {
     isMe: true,
     status: ChatDeliveryStatus.sending,
     repliedTo: repliedTo,
+    isViewOnce: isViewOnce,
   );
 
   factory ChatMessage.outgoingFile({
@@ -147,6 +166,9 @@ class ChatMessage {
     ChatMessage? repliedTo,
     String? replyToId,
     bool isRevoked = false,
+    bool isViewOnce = false,
+    bool isOpened = false,
+    DateTime? openedAt,
   }) => ChatMessage(
     id: id,
     chatId: chatId,
@@ -161,6 +183,9 @@ class ChatMessage {
     repliedTo: repliedTo,
     replyToId: replyToId,
     isRevoked: isRevoked,
+    isViewOnce: isViewOnce,
+    isOpened: isOpened,
+    openedAt: openedAt,
   );
 
   ChatMessage copyWith({
@@ -174,6 +199,9 @@ class ChatMessage {
     ChatMessage? repliedTo,
     String? replyToId,
     Map<String, List<String>>? reactions,
+    bool? isViewOnce,
+    bool? isOpened,
+    DateTime? openedAt,
   }) => ChatMessage(
     id: id ?? this.id,
     chatId: chatId ?? this.chatId,
@@ -191,6 +219,9 @@ class ChatMessage {
     voiceDuration: voiceDuration,
     waveform: waveform,
     reactions: reactions ?? this.reactions,
+    isViewOnce: isViewOnce ?? this.isViewOnce,
+    isOpened: isOpened ?? this.isOpened,
+    openedAt: openedAt ?? this.openedAt,
   );
 
   Map<String, dynamic> toMap() => {
@@ -207,6 +238,9 @@ class ChatMessage {
     'duration_ms': voiceDuration?.inMilliseconds,
     'reply_to_id': replyToId,
     'reactions': reactions,
+    'is_view_once': isViewOnce,
+    'is_opened': isOpened,
+    'opened_at': openedAt?.toIso8601String(),
   };
 
   factory ChatMessage.fromMap(Map<String, dynamic> map, String currentUserId) {
@@ -220,6 +254,10 @@ class ChatMessage {
       (e) => e.name == statusStr,
       orElse: () => ChatDeliveryStatus.sent,
     );
+
+    final openedAt = map['opened_at'] != null
+        ? DateTime.parse(map['opened_at'])
+        : null;
 
     return ChatMessage(
       id: map['id'],
@@ -245,6 +283,9 @@ class ChatMessage {
             (k, v) => MapEntry(k.toString(), List<String>.from(v as List)),
           ) ??
           const {},
+      isViewOnce: map['is_view_once'] ?? false,
+      isOpened: map['is_opened'] ?? false,
+      openedAt: openedAt,
     );
   }
 
@@ -253,10 +294,31 @@ class ChatMessage {
       identical(this, other) ||
       other is ChatMessage &&
           runtimeType == other.runtimeType &&
-          id == other.id;
+          id == other.id &&
+          status == other.status &&
+          isRevoked == other.isRevoked &&
+          isOpened == other.isOpened &&
+          isViewOnce == other.isViewOnce &&
+          type == other.type &&
+          content == other.content &&
+          mapEquals(reactions, other.reactions) &&
+          openedAt == other.openedAt &&
+          seenAt == other.seenAt &&
+          deliveredAt == other.deliveredAt;
 
   @override
-  int get hashCode => id.hashCode;
+  int get hashCode => Object.hash(
+    id,
+    status,
+    isRevoked,
+    isOpened,
+    isViewOnce,
+    type,
+    content,
+    openedAt,
+    seenAt,
+    deliveredAt,
+  );
 
   static String _resolveContent(
     Map<String, dynamic> map,
